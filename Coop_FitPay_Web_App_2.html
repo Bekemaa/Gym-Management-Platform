@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coop FitPay | Gym Management by Coopbank</title>
+<style>
+:root{--cyan:#00A9E0;--cyan-d:#007FA8;--cyan-l:#E3F6FC;--amber:#F5A300;--amber-d:#C98500;--amber-l:#FFF4DB;--black:#111418;--ink:#1d2329;--grey:#6b7580;--line:#e4e9ed;--bg:#f5f7f9;--white:#fff;--red:#d64545;--green:#1f9d6b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+button{font:inherit;cursor:pointer}
+input,select{font:inherit}
+.app{display:flex;min-height:100vh}
+/* sidebar */
+.side{width:232px;background:var(--black);color:#cfd6dc;display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:5}
+.brand{padding:20px 20px 16px;border-bottom:1px solid #22282e}
+.brand .logo{display:flex;align-items:center;gap:10px}
+.brand .mark{width:34px;height:34px;border-radius:9px;background:var(--cyan);display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px}
+.brand b{color:#fff;font-size:17px;letter-spacing:.2px}
+.brand small{display:block;color:var(--amber);font-size:11px;margin-top:2px;letter-spacing:.6px}
+nav{padding:12px 10px;flex:1;overflow:auto}
+nav .sec{font-size:10.5px;letter-spacing:1px;color:#6c7781;padding:12px 12px 6px;text-transform:uppercase}
+nav a{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:8px;color:#cfd6dc;text-decoration:none;cursor:pointer;margin-bottom:2px}
+nav a:hover{background:#1b2127}
+nav a.on{background:var(--cyan);color:#fff;font-weight:600}
+nav a svg{width:18px;height:18px;flex:none}
+nav a .tag{margin-left:auto;background:var(--amber);color:#111;font-size:10px;font-weight:700;padding:1px 6px;border-radius:9px}
+.side .foot{padding:14px 18px;border-top:1px solid #22282e;font-size:11.5px;color:#8a949d}
+.side .foot b{color:var(--cyan)}
+/* main */
+.main{margin-left:232px;flex:1;min-width:0}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:12px 28px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:4}
+.top h1{font-size:19px;font-weight:700}
+.top .sub{color:var(--grey);font-size:12.5px}
+.top .sp{flex:1}
+.gymsel{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.gymsel .gn{font-weight:600}
+.gymsel select{border:none;background:transparent;font-weight:600;color:var(--cyan-d);outline:none}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--amber);color:#111;display:grid;place-items:center;font-weight:700}
+.content{padding:24px 28px 60px}
+/* common */
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}.g21{grid-template-columns:2fr 1fr}.g12{grid-template-columns:1fr 2fr}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h3{font-size:14.5px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h3 .r{margin-left:auto;font-weight:500;font-size:12px;color:var(--grey)}
+.kpi .l{color:var(--grey);font-size:12.5px}
+.kpi .v{font-size:26px;font-weight:700;margin:6px 0 4px;letter-spacing:-.3px}
+.kpi .d{font-size:12px;color:var(--green)}
+.kpi .d.neg{color:var(--red)}
+.kpi{border-top:3px solid var(--cyan)}
+.kpi.am{border-top-color:var(--amber)}.kpi.bk{border-top-color:var(--black)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--cyan)}
+.btn.p{background:var(--cyan);border-color:var(--cyan);color:#fff}.btn.p:hover{background:var(--cyan-d)}
+.btn.a{background:var(--amber);border-color:var(--amber);color:#111}.btn.a:hover{background:var(--amber-d)}
+.btn.k{background:var(--black);border-color:var(--black);color:#fff}
+.btn.s{padding:5px 10px;font-size:12.5px}
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.toolbar .sp{flex:1}
+.inp{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fff;min-width:0;outline:none}
+.inp:focus{border-color:var(--cyan)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--grey);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line);background:#fafbfc}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:hover td{background:#fbfdfe}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:600}
+.pill.ok{background:#e2f5ec;color:#167a52}.pill.warn{background:var(--amber-l);color:#9a6400}.pill.bad{background:#fde8e8;color:#b23232}.pill.info{background:var(--cyan-l);color:var(--cyan-d)}.pill.mute{background:#eef1f3;color:#56606a}
+.who{display:flex;align-items:center;gap:10px}
+.ini{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff;background:var(--cyan-d);flex:none}
+.who small{display:block;color:var(--grey);font-size:12px}
+.muted{color:var(--grey)}
+.tabs{display:flex;gap:4px;background:#eef2f5;padding:4px;border-radius:9px;width:max-content}
+.tabs button{border:none;background:transparent;padding:6px 14px;border-radius:7px;font-weight:600;color:var(--grey)}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list .it:last-child{border-bottom:none}
+.list .it .amt{margin-left:auto;font-weight:700;text-align:right}
+.bar{height:8px;background:#eef1f3;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--cyan);border-radius:6px}
+.bar.am i{background:var(--amber)}
+.banner{background:linear-gradient(110deg,var(--black) 0%,#0b2f3c 60%,var(--cyan-d) 100%);color:#fff;border-radius:14px;padding:20px 24px;display:flex;align-items:center;gap:20px;margin-bottom:16px}
+.banner h2{font-size:18px;margin-bottom:4px}
+.banner p{color:#bfe9f7;font-size:13px}
+.banner .sp{flex:1}
+.svc{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.chip.on{background:var(--amber);color:#111;border-color:var(--amber)}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(10,14,18,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.ov.on{display:flex}
+.modal{background:#fff;border-radius:14px;width:520px;max-width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.modal .mh{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center}
+.modal .mh h3{font-size:16px}
+.modal .mh button{margin-left:auto;border:none;background:none;font-size:22px;color:var(--grey)}
+.modal .mb{padding:18px 20px}
+.modal .mf{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:12px;font-weight:600;color:var(--grey);margin-bottom:5px}
+.fld .inp{width:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* qr */
+.qrbox{display:flex;gap:20px;align-items:center}
+.qrframe{background:#fff;border:2px solid var(--cyan);border-radius:14px;padding:12px;position:relative;flex:none}
+.qrframe .ql{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:9px;background:var(--cyan);color:#fff;display:grid;place-items:center;font-weight:800;border:3px solid #fff}
+.qrmeta div{margin-bottom:6px}
+.qrmeta .big{font-size:24px;font-weight:800}
+.status{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:9px;background:var(--amber-l);color:#8a5a00;font-weight:600;margin-top:12px}
+.status.done{background:#e2f5ec;color:#167a52}
+.dot{width:9px;height:9px;border-radius:50%;background:currentColor;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+/* timetable */
+.tt{display:grid;grid-template-columns:70px repeat(6,1fr);gap:6px}
+.tt .h{font-weight:700;font-size:12px;color:var(--grey);text-align:center;padding:6px 0}
+.tt .tm{font-size:12px;color:var(--grey);padding-top:10px}
+.cls{background:var(--cyan-l);border-left:3px solid var(--cyan);border-radius:7px;padding:7px 8px;font-size:12px;cursor:pointer;min-height:58px}
+.cls:hover{background:#cdeef9}
+.cls.full{background:var(--amber-l);border-left-color:var(--amber)}
+.cls b{display:block;font-size:12.5px}
+.cls .bar{height:4px;margin-top:5px}
+.empty{min-height:58px;border:1px dashed var(--line);border-radius:7px}
+/* heatmap */
+.hm{display:grid;grid-template-columns:44px repeat(16,1fr);gap:3px;font-size:10.5px;color:var(--grey)}
+.hm div.c{height:20px;border-radius:3px}
+/* kanban */
+.kb{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kcol{background:#f0f3f5;border-radius:10px;padding:10px}
+.kcol h4{font-size:12.5px;margin-bottom:8px;display:flex;justify-content:space-between}
+.kcard{background:#fff;border-radius:8px;padding:10px;margin-bottom:8px;border:1px solid var(--line);font-size:12.5px}
+.kcard b{display:block;font-size:13px;margin-bottom:2px}
+/* phone */
+.phone{width:280px;border:10px solid var(--black);border-radius:34px;background:#fff;overflow:hidden;margin:0 auto}
+.phone .ph{background:var(--cyan);color:#fff;padding:18px 16px 50px}
+.phone .pc{margin:-36px 12px 12px;background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);padding:14px;text-align:center}
+.toast{position:fixed;right:22px;bottom:22px;opacity:0;pointer-events:none;background:var(--black);color:#fff;padding:12px 16px;border-radius:10px;border-left:4px solid var(--amber);box-shadow:0 8px 24px rgba(0,0,0,.25);transform:translateY(30px);transition:.3s;z-index:60;max-width:360px}
+.toast.on{transform:none;opacity:1}
+.hide{display:none!important}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--grey);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+
+.stepper{display:flex;align-items:center;gap:8px;margin-bottom:18px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;flex-wrap:wrap}
+.stp{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--grey);font-size:13px;cursor:default}
+.stp span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#eef1f3;font-size:12px}
+.stp.cur{color:var(--ink)}.stp.cur span{background:var(--cyan);color:#fff}
+.stp.done{color:var(--cyan-d);cursor:pointer}.stp.done span{background:var(--black);color:var(--amber)}
+.stl{flex:1;height:2px;background:var(--line);min-width:16px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px}
+.yn{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.yn span{flex:1}
+.seg{display:flex;background:#eef1f3;border-radius:8px;padding:3px}
+.seg button{border:none;background:none;padding:4px 14px;border-radius:6px;font-weight:600;color:var(--grey)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.seg button.on.y{background:var(--red);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.ch{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 12px;font-size:12.5px;font-weight:600;color:var(--grey)}
+.ch.on{background:var(--cyan-l);border-color:var(--cyan);color:var(--cyan-d)}
+.goals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.goal{border:1.5px solid var(--line);border-radius:10px;padding:12px;cursor:pointer}
+.goal b{display:block;font-size:13.5px}.goal small{color:var(--grey);font-size:11.5px}
+.goal:hover{border-color:var(--cyan)}
+.goal.on{border-color:var(--cyan);background:var(--cyan-l);box-shadow:inset 0 0 0 1px var(--cyan)}
+.svcrow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px;cursor:pointer}
+.svcrow.on{border-color:var(--cyan);background:#f6fcfe}
+.svcrow input{width:17px;height:17px;accent-color:#00A9E0}
+.durs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dur{border:1.5px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;text-align:center}
+.dur b{display:block}.dur small{display:block;color:var(--grey);font-size:12px;margin-bottom:4px}
+.dur.on{border-color:var(--amber);background:var(--amber-l)}
+.cons{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.cons input{width:16px;height:16px;accent-color:#00A9E0;margin-top:2px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:7px 12px;font-size:13px}
+.kv span{color:var(--grey)}
+.ob-sum{position:sticky;top:84px}
+@media(max-width:1100px){.goals,.durs{grid-template-columns:repeat(2,1fr)}.row3{grid-template-columns:1fr}}
+
+.login{position:fixed;inset:0;z-index:100;display:grid;grid-template-columns:1.1fr 1fr;background:#fff}
+.login .lh{background:linear-gradient(150deg,var(--black) 0%,#0b2f3c 55%,var(--cyan-d) 100%);color:#fff;padding:48px 56px;display:flex;flex-direction:column}
+.login .lh h2{font-size:38px;line-height:1.15;margin:auto 0 14px;max-width:460px}
+.login .lh h2 em{font-style:normal;color:var(--amber)}
+.login .lh p{color:#bfe9f7;max-width:440px;line-height:1.55}
+.login .feats{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 auto}
+.login .lf{display:flex;align-items:center;justify-content:center;padding:40px}
+.login form{width:100%;max-width:380px}
+.login h3{font-size:24px;margin-bottom:4px}
+.login .pw{position:relative}.login .pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:none;color:var(--cyan-d);font-weight:600;font-size:12px}
+.login .err{background:#fde8e8;color:#b23232;border-radius:8px;padding:9px 12px;font-size:13px;margin-bottom:12px;display:none}
+.login .inp{padding:11px 13px}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.logout{margin-top:8px;background:none;border:1px solid #2c343b;color:#cfd6dc;border-radius:7px;padding:5px 10px;font-size:12px;width:100%}
+.logout:hover{border-color:var(--amber);color:var(--amber)}
+@media(max-width:860px){.login{grid-template-columns:1fr}.login .lh{display:none}}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g21,.g12,.kb{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="login" id="login">
+  <div class="lh">
+    <div class="logo" style="display:flex;align-items:center;gap:10px"><div class="mark" style="width:40px;height:40px;border-radius:10px;background:var(--cyan);display:grid;place-items:center;font-weight:800;font-size:20px">C</div><div><b style="font-size:19px">Coop FitPay</b><div style="color:var(--amber);font-size:11px;letter-spacing:.6px">BY COOPBANK</div></div></div>
+    <h2>Run your gym.<br>Get paid from <em>any bank</em>.</h2>
+    <p>Members, attendance, classes, spa, finance and CRM in one place, with interoperable QR payments settled straight into your Coopbank account.</p>
+    <div class="feats"><span class="chip on">Interoperable QR</span><span class="chip">Member onboarding</span><span class="chip">Classes &amp; spa</span><span class="chip">Finance &amp; CRM</span></div>
+    <div style="color:#7fa9b8;font-size:12px">© 2026 Cooperative Bank of Oromia S.C. · Prototype for demonstration</div>
+  </div>
+  <div class="lf"><form id="lform" onsubmit="doLogin(event)" autocomplete="off">
+    <h3>Sign in</h3><div class="muted" style="margin-bottom:22px">Entoto Fitness &amp; Spa · Gym portal</div>
+    <div class="err" id="lerr"></div>
+    <div class="fld"><label>Username</label><input class="inp" id="luser" placeholder="Enter your username" autofocus></div>
+    <div class="fld"><label>Password</label><div class="pw"><input class="inp" id="lpass" type="password" placeholder="Enter your password" style="width:100%"><button type="button" onclick="lpass.type=lpass.type==='password'?'text':'password';this.textContent=lpass.type==='password'?'Show':'Hide'">Show</button></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 18px;font-size:13px"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" style="accent-color:#00A9E0"> Remember me</label><a style="color:var(--cyan-d);cursor:pointer" onclick="toast('A reset link will be sent to the registered phone by SMS.')">Forgot password?</a></div>
+    <button class="btn p" style="width:100%;justify-content:center;padding:11px" type="submit">Sign in</button>
+    <div class="muted" style="font-size:12px;margin-top:18px;text-align:center">Secured by Coopbank · Need access? Contact your relationship manager.</div>
+  </form></div>
+</div>
+<div class="app" id="appRoot" style="display:none">
+  <aside class="side">
+    <div class="brand"><div class="logo"><div class="mark">C</div><div><b>Coop FitPay</b><small>BY COOPBANK</small></div></div></div>
+    <nav id="nav"></nav>
+    <div class="foot"><div id="whoami" style="color:#fff;font-weight:600;margin-bottom:6px"></div>Settlement account<br><b>Coopbank · 1000****4521</b><br>Interoperable QR: <span style="color:#4fd1a1">● Live</span><button class="logout" onclick="logout()">Sign out</button></div>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <div><h1 id="ttl">Dashboard</h1><div class="sub" id="tsub"></div></div>
+      <div class="sp"></div>
+      <div class="gymsel"><span class="gn">Entoto Fitness &amp; Spa</span><span class="muted">·</span>
+        <select id="catSel" title="Service configuration">
+          <option value="A">Cat. A · Fitness floor</option>
+          <option value="B">Cat. B · + Group classes</option>
+          <option value="C" selected>Cat. C · + Beauty &amp; spa</option>
+        </select></div>
+      <button class="btn a" onclick="openPay()">⌁ Receive QR payment</button>
+      <div class="avatar" id="avt" title="">HT</div>
+    </div>
+    <div class="content" id="view"></div>
+  </main>
+</div>
+<div class="ov" id="ov"><div class="modal"><div class="mh"><h3 id="mt"></h3><button onclick="closeM()">×</button></div><div class="mb" id="mb"></div><div class="mf" id="mf"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------------- DATA ----------------
+const fmt = n => 'ETB ' + Math.round(n).toLocaleString('en-US');
+const today = new Date(2026, 10, 18);
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const dstr = d => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+const tstr = d => d.toTimeString().slice(0, 5);
+
+const PLANS = [
+  { id: 'day', name: 'Daily pass', price: 150, days: 1, line: 'gym' },
+  { id: 'm1', name: 'Monthly · Gym', price: 1800, days: 30, line: 'gym' },
+  { id: 'q1', name: 'Quarterly · Gym', price: 4800, days: 90, line: 'gym' },
+  { id: 'y1', name: 'Annual · Gym', price: 16000, days: 365, line: 'gym' },
+  { id: 'mc', name: 'Monthly · Gym + Classes', price: 2700, days: 30, line: 'class', cat: 'B' },
+  { id: 'mw', name: 'Monthly · Wellness (Gym + Classes + 4 Sauna)', price: 4200, days: 30, line: 'spa', cat: 'C' },
+  { id: 'st', name: 'Student monthly', price: 1300, days: 30, line: 'gym' },
+];
+const BANKS = ['Coopbank Mobile', 'Coopay-Ebirr', 'Commercial Bank of Ethiopia', 'Awash Bank', 'Dashen Bank', 'Bank of Abyssinia', 'telebirr', 'Hibret Bank', 'Wegagen Bank', 'Zemen Bank', 'Abay Bank'];
+const names = ['Abebe Kebede', 'Meron Tadesse', 'Dawit Bekele', 'Selamawit Girma', 'Yonas Alemu', 'Hirut Mekonnen', 'Lensa Gudeta', 'Chala Tolosa', 'Bontu Fikadu', 'Samuel Haile', 'Tigist Worku', 'Kidus Mulugeta', 'Ebise Dinka', 'Biruk Assefa', 'Rahel Solomon', 'Gemechu Abdisa', 'Mahlet Yohannes', 'Natnael Getachew', 'Hana Negash', 'Robel Desta', 'Feven Berhanu', 'Tolera Dugassa', 'Bethlehem Ayele', 'Ermias Wolde', 'Sifan Lemma', 'Kalkidan Tsegaye'];
+const COLORS = ['#007FA8', '#00A9E0', '#111418', '#C98500', '#3d5a66', '#0a6d8f'];
+let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+const pick = a => a[Math.floor(rnd() * a.length)];
+
+const S = {
+  cat: 'C', page: 'dash',
+  members: [], payments: [], checkins: [], expenses: [], classes: [], appts: [], leads: [], equipment: [], staff: [], campaigns: [],
+  sweep: true, sweepPct: 10,
+};
+names.forEach((n, i) => {
+  const plan = i % 7 === 0 ? PLANS[5] : i % 5 === 0 ? PLANS[4] : i % 6 === 0 ? PLANS[2] : i % 9 === 0 ? PLANS[6] : PLANS[1];
+  const offset = [-3, 2, 5, 12, 18, 25, -10, 6, 1, 28, 40, 3][i % 12];
+  const exp = addDays(today, offset);
+  const last = Math.floor(rnd() * 16);
+  S.members.push({ id: 'EF' + (1040 + i), name: n, phone: '+251 9' + (11 + i) + ' ' + (100 + i * 7) + ' ' + (210 + i * 3), gender: i % 2 ? 'F' : 'M',
+    plan: plan.id, joined: addDays(today, -40 - i * 23), expires: exp, frozen: i === 10, lastVisit: addDays(today, -last), visits: 8 + Math.floor(rnd() * 60), points: 80 + Math.floor(rnd() * 900), goal: pick(['Weight loss', 'Muscle gain', 'General fitness', 'Endurance', 'Flexibility']) });
+});
+for (let i = 0; i < 26; i++) {
+  const m = S.members[i % S.members.length]; const p = PLANS.find(x => x.id === m.plan);
+  const d = addDays(today, -Math.floor(i / 3)); d.setHours(6 + (i * 5) % 14, (i * 17) % 60);
+  S.payments.push({ ref: 'FP' + (88200 + i), member: m.id, name: m.name, amt: p.price, line: p.line, bank: BANKS[i % BANKS.length], via: i % 8 === 7 ? 'Cash' : 'QR', time: d, status: i === 2 ? 'Unmatched' : 'Reconciled' });
+}
+['Sauna', 'Massage', 'Facial', 'Manicure'].forEach((s, i) => {
+  const d = addDays(today, -i); d.setHours(15 + i, 20);
+  S.payments.push({ ref: 'FP' + (88300 + i), member: S.members[i + 3].id, name: S.members[i + 3].name, amt: [400, 1200, 900, 500][i], line: 'spa', bank: BANKS[(i + 2) % BANKS.length], via: 'QR', time: d, status: 'Reconciled' });
+});
+S.payments.sort((a, b) => b.time - a.time);
+for (let i = 0; i < 31; i++) {
+  const m = S.members[(i * 7) % S.members.length]; const d = new Date(today); d.setHours(6 + (i % 13), (i * 13) % 60);
+  if (d.getHours() <= 15) S.checkins.push({ id: m.id, name: m.name, time: d, area: i % 5 === 0 ? 'Class' : i % 7 === 0 ? 'Spa' : 'Gym floor', out: i % 3 !== 0 });
+}
+S.checkins.sort((a, b) => b.time - a.time);
+S.expenses = [
+  { d: addDays(today, -17), cat: 'Rent', desc: 'Building rent, November', amt: 85000 },
+  { d: addDays(today, -15), cat: 'Salaries', desc: 'Staff salaries (12 staff) via Coopbank payroll', amt: 142000 },
+  { d: addDays(today, -12), cat: 'Utilities', desc: 'Electricity (EEU) and water', amt: 18400 },
+  { d: addDays(today, -9), cat: 'Maintenance', desc: 'Treadmill #3 belt replacement', amt: 9500 },
+  { d: addDays(today, -6), cat: 'Spa supplies', desc: 'Massage oils, towels, facial products', amt: 14200 },
+  { d: addDays(today, -4), cat: 'Marketing', desc: 'Instagram & Telegram promotion', amt: 6000 },
+  { d: addDays(today, -2), cat: 'Commissions', desc: 'Therapist & PT commissions (1st half)', amt: 21300 },
+];
+const CLASSES = [
+  ['Mon', '06:30', 'Aerobics', 'Sara M.', 20, 17], ['Mon', '18:00', 'Dance Fitness', 'Liya K.', 25, 25], ['Tue', '07:00', 'HIIT', 'Yared T.', 15, 9], ['Tue', '18:30', 'Yoga', 'Mekdes A.', 18, 12],
+  ['Wed', '06:30', 'Aerobics', 'Sara M.', 20, 14], ['Wed', '18:00', 'Boxing', 'Abel G.', 12, 12], ['Thu', '07:00', 'Spinning', 'Yared T.', 14, 8], ['Thu', '18:00', 'Dance Fitness', 'Liya K.', 25, 21],
+  ['Fri', '06:30', 'Ladies Aerobics', 'Sara M.', 22, 19], ['Fri', '18:30', 'HIIT', 'Yared T.', 15, 13], ['Sat', '08:00', 'Zumba Party', 'Liya K.', 30, 27], ['Sat', '10:00', 'Yoga', 'Mekdes A.', 18, 10],
+];
+S.classes = CLASSES.map((c, i) => ({ id: i, day: c[0], time: c[1], name: c[2], coach: c[3], cap: c[4], booked: c[5] }));
+const SPA = [
+  { id: 'sauna', name: 'Sauna (45 min)', price: 400, dur: 45 }, { id: 'steam', name: 'Steam bath (30 min)', price: 350, dur: 30 },
+  { id: 'mass', name: 'Full body massage (60 min)', price: 1200, dur: 60 }, { id: 'deep', name: 'Deep tissue massage (60 min)', price: 1500, dur: 60 },
+  { id: 'fac', name: 'Facial treatment', price: 900, dur: 50 }, { id: 'mani', name: 'Manicure & pedicure', price: 500, dur: 45 }, { id: 'hair', name: 'Hair treatment & styling', price: 600, dur: 60 },
+];
+const THER = ['Tsion (Massage)', 'Mimi (Beauty)', 'Rediet (Massage)', 'Sauna/Steam room'];
+S.appts = [
+  { t: '09:00', th: 0, svc: 'mass', who: 'Meron Tadesse', st: 'Done', dep: true }, { t: '10:30', th: 1, svc: 'fac', who: 'Hirut Mekonnen', st: 'Done', dep: true },
+  { t: '11:00', th: 3, svc: 'sauna', who: 'Dawit Bekele', st: 'Done', dep: true }, { t: '13:00', th: 2, svc: 'deep', who: 'Chala Tolosa', st: 'In progress', dep: true },
+  { t: '14:00', th: 1, svc: 'mani', who: 'Bontu Fikadu', st: 'Booked', dep: true }, { t: '15:30', th: 0, svc: 'mass', who: 'Rahel Solomon', st: 'Booked', dep: false },
+  { t: '16:00', th: 3, svc: 'steam', who: 'Samuel Haile', st: 'Booked', dep: true }, { t: '17:30', th: 1, svc: 'hair', who: 'Tigist Worku', st: 'Booked', dep: false },
+];
+S.leads = [
+  { n: 'Yeabsira K.', src: 'Walk-in', st: 'New', note: 'Asked about ladies aerobics' }, { n: 'Nahom B.', src: 'Instagram', st: 'New', note: 'Student plan' },
+  { n: 'Ethio Telecom HR', src: 'Corporate', st: 'Contacted', note: '40 staff, gym + classes' }, { n: 'Liya S.', src: 'Referral (Meron T.)', st: 'Trial', note: '3-day free pass, day 2' },
+  { n: 'Fitsum A.', src: 'Telegram', st: 'Trial', note: 'Interested in boxing' }, { n: 'Aster D.', src: 'Walk-in', st: 'Converted', note: 'Wellness monthly' },
+  { n: 'Dagim H.', src: 'Referral (Kidus M.)', st: 'Converted', note: 'Quarterly gym' },
+];
+S.equipment = [
+  { n: 'Treadmill #1 (Life Fitness)', area: 'Cardio', last: addDays(today, -40), next: addDays(today, 50), st: 'OK' },
+  { n: 'Treadmill #3 (Life Fitness)', area: 'Cardio', last: addDays(today, -9), next: addDays(today, 81), st: 'OK' },
+  { n: 'Cable crossover station', area: 'Strength', last: addDays(today, -85), next: addDays(today, 5), st: 'Due soon' },
+  { n: 'Spin bikes (x10)', area: 'Studio', last: addDays(today, -120), next: addDays(today, -30), st: 'Overdue' },
+  { n: 'Dumbbell rack 2.5 to 40 kg', area: 'Free weights', last: addDays(today, -60), next: addDays(today, 120), st: 'OK' },
+  { n: 'Smith machine', area: 'Strength', last: addDays(today, -30), next: addDays(today, 60), st: 'Out of order' },
+  { n: 'Sauna heater', area: 'Spa', last: addDays(today, -25), next: addDays(today, 35), st: 'OK' },
+];
+S.staff = [
+  { n: 'Hanna Tesfaye', r: 'Owner', sh: '—', pay: 'Owner' }, { n: 'Kebede Lemma', r: 'Manager', sh: '08:00 to 17:00', pay: 'Salary' },
+  { n: 'Selam Ayana', r: 'Receptionist', sh: '05:30 to 14:00', pay: 'Salary' }, { n: 'Yared Tamiru', r: 'Trainer / Instructor', sh: '06:00 to 15:00', pay: 'Salary + PT commission' },
+  { n: 'Sara Mulatu', r: 'Aerobics instructor', sh: 'Per class', pay: 'ETB 450 / class' }, { n: 'Liya Kassa', r: 'Dance instructor', sh: 'Per class', pay: 'ETB 500 / class' },
+  { n: 'Tsion Mamo', r: 'Massage therapist', sh: '09:00 to 18:00', pay: 'Salary + 15% commission' }, { n: 'Mimi Alemayehu', r: 'Beauty therapist', sh: '10:00 to 19:00', pay: 'Salary + 15% commission' },
+];
+S.campaigns = [
+  { n: 'Renew early, get 5% off', ch: 'SMS + Telegram', aud: 'Expiring in 7 days', sent: 46, conv: 19, on: true },
+  { n: 'Bring a friend: both get 1 week free', ch: 'App + SMS', aud: 'All active members', sent: 212, conv: 23, on: true },
+  { n: 'Post-fasting comeback offer', ch: 'SMS', aud: 'Inactive 30+ days', sent: 64, conv: 11, on: false },
+  { n: 'Birthday: free sauna session', ch: 'Telegram', aud: 'Birthday this week', sent: 5, conv: 4, on: true },
+];
+
+// --------------- HELPERS ---------------
+const plan = id => PLANS.find(p => p.id === id);
+const daysLeft = m => Math.round((m.expires - today) / 864e5);
+function mStatus(m) {
+  if (m.frozen) return ['Frozen', 'info'];
+  const d = daysLeft(m);
+  if (d < 0) return ['Expired', 'bad'];
+  if (d <= 7) return ['Expiring · ' + d + 'd', 'warn'];
+  return ['Active', 'ok'];
+}
+const initials = n => n.split(' ').map(x => x[0]).join('').slice(0, 2);
+const av = (n, i = 0) => `<div class="ini" style="background:${COLORS[n.length % COLORS.length]}">${initials(n)}</div>`;
+const lineName = { gym: 'Gym floor', class: 'Group classes', spa: 'Beauty & spa' };
+const hasB = () => S.cat !== 'A', hasC = () => S.cat === 'C';
+function toast(msg) { const t = document.getElementById('toast'); t.innerHTML = msg; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 3200); }
+function openM(title, body, foot) { mt.textContent = title; mb.innerHTML = body; mf.innerHTML = foot || ''; ov.classList.add('on'); }
+function closeM() { ov.classList.remove('on'); clearTimeout(window._payT); }
+ov.addEventListener('click', e => { if (e.target === ov) closeM(); });
+
+// pseudo QR (visual demo, deterministic from payload)
+function qrSVG(payload, size = 180) {
+  const n = 29, c = size / n; let h = 0; for (const ch of payload) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  let r = h || 1; const R = () => (r = (r * 1103515245 + 12345) >>> 0) / 4294967296;
+  let s = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><rect width="100%" height="100%" fill="#fff"/>`;
+  const finder = (x, y) => s += `<rect x="${x * c}" y="${y * c}" width="${7 * c}" height="${7 * c}" fill="#111"/><rect x="${(x + 1) * c}" y="${(y + 1) * c}" width="${5 * c}" height="${5 * c}" fill="#fff"/><rect x="${(x + 2) * c}" y="${(y + 2) * c}" width="${3 * c}" height="${3 * c}" fill="#007FA8"/>`;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    if ((x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9)) continue;
+    if (Math.abs(x - 14) < 3 && Math.abs(y - 14) < 3) continue;
+    if (R() > .52) s += `<rect x="${x * c}" y="${y * c}" width="${c + .3}" height="${c + .3}" fill="#111"/>`;
+  }
+  finder(0, 0); finder(n - 7, 0); finder(0, n - 7);
+  return s + '</svg>';
+}
+
+function barChart(series, labels, colors, h = 180) {
+  const W = 560, pad = 34, bw = (W - pad) / labels.length;
+  const totals = labels.map((_, i) => series.reduce((a, s) => a + s[i], 0)); const max = Math.max(...totals) * 1.12;
+  let g = `<svg viewBox="0 -12 ${W} ${h + 38}" width="100%" style="display:block">`;
+  [0, .5, 1].forEach(f => { const y = h - f * h; g += `<line x1="${pad}" x2="${W}" y1="${y}" y2="${y}" stroke="#eef1f3"/><text x="${pad - 6}" y="${y + 4}" font-size="10" text-anchor="end" fill="#8a949d">${Math.round(max * f / 1000)}k</text>`; });
+  labels.forEach((l, i) => {
+    let y = h; const x = pad + i * bw + bw * .22, w = bw * .56;
+    series.forEach((s, k) => { const hh = s[i] / max * h; y -= hh; g += `<rect x="${x}" y="${y}" width="${w}" height="${Math.max(hh - 1.5, 0)}" rx="2" fill="${colors[k]}"><title>${l}: ${fmt(s[i])}</title></rect>`; });
+    g += `<text x="${x + w / 2}" y="${h + 16}" font-size="11" text-anchor="middle" fill="#6b7580">${l}</text>`;
+  });
+  return g + '</svg>';
+}
+
+// --------------- NAV ---------------
+const ICON = {
+  dash: '<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',
+  members: '<path d="M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  attend: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2M18 14h2v2M14 18h2v2h4"/>',
+  pay: '<path d="M3 7h18v12H3zM3 11h18M7 15h4"/>',
+  classes: '<path d="M4 5h16v15H4zM4 9h16M9 3v4M15 3v4"/>',
+  spa: '<path d="M12 21c-5 0-8-3-8-7 3 0 6 1 8 4 2-3 5-4 8-4 0 4-3 7-8 7zM12 18c-2-3-2-7 0-11 2 4 2 8 0 11z"/>',
+  fin: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  ops: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+  crm: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  app: '<path d="M7 2h10v20H7zM11 18h2"/>',
+  onboard: '<path d="M15 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM3 21c0-4 4-6 8-6 1.5 0 3 .3 4.2.8M19 14v6M16 17h6"/>',
+};
+const PAGES = [
+  ['sec', 'Overview'], ['dash', 'Dashboard'], ['sec', 'Members'], ['members', 'Members'], ['onboard', 'Onboard member'], ['attend', 'Attendance'], ['crm', 'CRM & Engagement'],
+  ['sec', 'Services'], ['classes', 'Group Classes', 'B'], ['spa', 'Beauty & Spa', 'C'],
+  ['sec', 'Money & operations'], ['pay', 'QR Payments'], ['fin', 'Finance'], ['ops', 'Operations'], ['sec', 'Channels'], ['app', 'Member App']];
+function renderNav() {
+  nav.innerHTML = PAGES.map(p => {
+    if (p[0] === 'sec') return ((p[1] === 'Services' && !hasB()) || (USER && USER.pages && p[1] === 'Overview')) ? '' : `<div class="sec">${p[1]}</div>`;
+    if (USER && USER.pages && !USER.pages.includes(p[0])) return '';
+    if (p[2] === 'B' && !hasB()) return ''; if (p[2] === 'C' && !hasC()) return '';
+    const tag = p[0] === 'crm' ? `<span class="tag">${S.members.filter(m => (today - m.lastVisit) / 864e5 >= 10 || (daysLeft(m) <= 7 && daysLeft(m) >= -14)).length}</span>` : '';
+    return `<a class="${S.page === p[0] ? 'on' : ''}" onclick="go('${p[0]}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[p[0]]}</svg>${p[1]}${tag}</a>`;
+  }).join('');
+}
+const TITLES = { dash: ['Dashboard', 'Wednesday, 18 Nov 2026 · Bole branch, Addis Ababa'], members: ['Members', 'Profiles, plans, renewals and freezes'], onboard: ['Member Onboarding', 'Register a new member: profile, health, goals, services and payment'], attend: ['Attendance & Access', 'Check-in, live occupancy and peak hours'], pay: ['QR Payments', 'Interoperable QR · any bank or wallet → your Coopbank account'], classes: ['Group Classes', 'Timetable, bookings and instructors'], spa: ['Beauty & Spa', 'Appointments, therapists and service menu'], fin: ['Finance', 'Revenue, expenses, profit and Coopbank financing'], ops: ['Operations', 'Equipment, staff and daily checklists'], crm: ['CRM & Engagement', 'Retention, leads, loyalty and campaigns'], app: ['Member App', 'What your members see on their phones'] };
+function go(p) { S.page = p; renderNav(); ttl.textContent = TITLES[p][0]; tsub.textContent = TITLES[p][1]; view.innerHTML = R[p](); window.scrollTo(0, 0); if (AFTER[p]) AFTER[p](); }
+catSel.onchange = () => { S.cat = catSel.value; if ((S.page === 'classes' && !hasB()) || (S.page === 'spa' && !hasC())) S.page = 'dash'; go(S.page); toast('Configuration switched to <b>' + catSel.options[catSel.selectedIndex].text + '</b>. Modules updated.'); };
+
+// --------------- PAGES ---------------
+const R = {}, AFTER = {};
+const sameDay = (a, b) => a.toDateString() === b.toDateString();
+function linesOn() { return ['gym', ...(hasB() ? ['class'] : []), ...(hasC() ? ['spa'] : [])]; }
+
+R.dash = () => {
+  const tp = S.payments.filter(p => sameDay(p.time, today) && linesOn().includes(p.line));
+  const active = S.members.filter(m => mStatus(m)[1] === 'ok' || mStatus(m)[1] === 'warn').length;
+  const expiring = S.members.filter(m => !m.frozen && daysLeft(m) >= 0 && daysLeft(m) <= 7);
+  const inside = S.checkins.filter(c => !c.out).length;
+  const days = []; for (let i = 6; i >= 0; i--) days.push(addDays(today, -i));
+  const base = { gym: [21400, 18800, 24600, 19900, 26800, 31200, 22100], class: [5400, 8100, 6300, 7200, 9000, 12600, 6800], spa: [7800, 6200, 9400, 8800, 11300, 15600, 9900] };
+  const ls = linesOn(); const cols = { gym: '#007FA8', class: '#00A9E0', spa: '#F5A300' };
+  ls.forEach(l => base[l][6] += S.payments.filter(p => p.live && p.line === l).reduce((a, p) => a + p.amt, 0));
+  const todayAmt = ls.reduce((a, l) => a + base[l][6], 0);
+  const svc = [['gym', 'Fitness floor'], ['class', 'Group classes'], ['spa', 'Beauty & spa']];
+  return `
+  <div class="banner"><div><h2>Selam, ${USER ? USER.name.split(' ')[0] : 'Hanna'}</h2><p>${fmt(todayAmt)} collected today through Coopbank. ${expiring.length} memberships expire this week.</p></div><div class="sp"></div>
+    <div class="svc">${svc.map(s => `<span class="chip ${ls.includes(s[0]) ? 'on' : ''}">${ls.includes(s[0]) ? '✓ ' : ''}${s[1]}</span>`).join('')}</div></div>
+  <div class="grid g4">
+    <div class="card kpi"><div class="l">Collected today</div><div class="v">${fmt(todayAmt)}</div><div class="d">▲ 14% vs last Wednesday</div></div>
+    <div class="card kpi am"><div class="l">Active members</div><div class="v">${active + 318}</div><div class="d">▲ 23 new this month</div></div>
+    <div class="card kpi bk"><div class="l">In the gym now</div><div class="v">${inside} <span style="font-size:14px;color:var(--grey)">/ 60 cap.</span></div><div class="bar" style="margin-top:8px"><i style="width:${inside / 60 * 100}%"></i></div></div>
+    <div class="card kpi"><div class="l">Digital share of collections</div><div class="v">87%</div><div class="d">QR & mobile vs 13% cash</div></div>
+  </div>
+  <div class="grid g21" style="margin-top:16px">
+    <div class="card"><h3>Revenue by service line · last 7 days <span class="r">Hover bars for amounts</span></h3>
+      ${barChart(ls.map(l => base[l]), days.map(d => d.toLocaleDateString('en-GB', { weekday: 'short' })), ls.map(l => cols[l]))}
+      <div class="legend">${ls.map(l => `<span><i style="background:${cols[l]}"></i>${lineName[l]}</span>`).join('')}</div></div>
+    <div class="card"><h3>Needs attention</h3><div class="list">
+      ${expiring.slice(0, 4).map(m => `<div class="it">${av(m.name)}<div class="who"><div>${m.name}<small>Expires in ${daysLeft(m)} day${daysLeft(m)===1?'':'s'} · ${plan(m.plan).name}</small></div></div><button class="btn s a amt" onclick="renew('${m.id}')">Renew</button></div>`).join('')}
+      <div class="it"><div class="ini" style="background:var(--red)">!</div><div>Spin bikes service overdue<small class="muted" style="display:block">Operations · 30 days late</small></div><button class="btn s amt" onclick="go('ops')">View</button></div>
+      <div class="it"><div class="ini" style="background:var(--amber);color:#111">?</div><div>1 QR payment unmatched<small class="muted" style="display:block">Reference not found, assign to member</small></div><button class="btn s amt" onclick="go('pay')">Fix</button></div>
+    </div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Latest payments <span class="r"><a style="color:var(--cyan-d);cursor:pointer" onclick="go('pay')">All payments →</a></span></h3><div class="list">
+      ${S.payments.filter(p => linesOn().includes(p.line)).slice(0, 5).map(p => `<div class="it">${av(p.name)}<div class="who"><div>${p.name}<small>${p.via === 'QR' ? 'QR · ' + p.bank : 'Cash'} · ${tstr(p.time)}, ${sameDay(p.time, today) ? 'today' : dstr(p.time)}</small></div></div><div class="amt">${fmt(p.amt)}<br><span class="pill ${p.status === 'Reconciled' ? 'ok' : 'warn'}">${p.status}</span></div></div>`).join('')}
+    </div></div>
+    <div class="card"><h3>Coopbank for your business</h3>
+      <div style="background:var(--cyan-l);border-radius:10px;padding:14px;margin-bottom:10px"><b>Pre-qualified: Equipment finance up to ETB 1.2M</b><div class="muted" style="margin:4px 0 10px;font-size:13px">Based on 6 months of verified collections through Coop FitPay.</div><button class="btn p s" onclick="go('fin')">See offer</button></div>
+      <div style="background:var(--amber-l);border-radius:10px;padding:14px"><b>Auto-savings: ${S.sweep ? S.sweepPct + '% of daily collections' : 'off'}</b><div class="muted" style="margin-top:4px;font-size:13px">ETB 64,300 saved toward equipment replacement this year.</div></div>
+    </div>
+  </div>`;
+};
+
+R.members = () => `
+  <div class="toolbar"><input class="inp" id="mq" placeholder="Search name, phone or ID…" style="width:280px" oninput="drawMembers()">
+    <div class="tabs" id="mtabs">${['All', 'Active', 'Expiring', 'Expired', 'Frozen'].map((t, i) => `<button class="${i ? '' : 'on'}" onclick="mFilter=this.textContent;[...mtabs.children].forEach(b=>b.classList.toggle('on',b===this));drawMembers()">${t}</button>`).join('')}</div>
+    <div class="sp"></div><button class="btn">⇩ Export</button><button class="btn p" onclick="addMember()">+ Onboard new member</button></div>
+  <div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Member</th><th>Plan</th><th>Status</th><th>Expires</th><th>Last visit</th><th>Visits</th><th></th></tr></thead><tbody id="mtb"></tbody></table></div>`;
+let mFilter = 'All';
+AFTER.members = () => drawMembers();
+function drawMembers() {
+  const q = (document.getElementById('mq')?.value || '').toLowerCase();
+  const rows = S.members.filter(m => (m.name + m.phone + m.id).toLowerCase().includes(q)).filter(m => {
+    const s = mStatus(m)[0]; return mFilter === 'All' || s.startsWith(mFilter) || (mFilter === 'Active' && s.startsWith('Expiring'));
+  }).filter(m => (plan(m.plan).cat !== 'B' || hasB()) && (plan(m.plan).cat !== 'C' || hasC()));
+  mtb.innerHTML = rows.map(m => { const [s, c] = mStatus(m); const lv = Math.round((today - m.lastVisit) / 864e5);
+    return `<tr><td><div class="who">${av(m.name)}<div><b>${m.name}</b><small>${m.id} · ${m.phone}</small></div></div></td><td>${plan(m.plan).name}<br><small class="muted">${fmt(plan(m.plan).price)} · Goal: ${m.goal}</small></td><td><span class="pill ${c}">${s}</span></td><td>${dstr(m.expires)}</td><td>${lv === 0 ? 'Today' : lv === 1 ? 'Yesterday' : lv + ' days ago'}${lv >= 10 ? ' <span class="pill bad">At risk</span>' : ''}</td><td>${m.visits}</td>
+    <td style="white-space:nowrap"><button class="btn s" onclick="viewMember('${m.id}')">View</button> <button class="btn s a" onclick="renew('${m.id}')">Renew</button></td></tr>`; }).join('') || '<tr><td colspan="7" class="muted" style="padding:24px;text-align:center">No members match.</td></tr>';
+}
+function planOpts(sel) { return PLANS.filter(p => (!p.custom || p.id === sel)).filter(p => (!p.cat || (p.cat === 'B' && hasB()) || (p.cat === 'C' && hasC()))).map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${p.name} · ${fmt(p.price)}</option>`).join(''); }
+function addMember() {
+  openM('Register new member', `<div class="row2"><div class="fld"><label>Full name</label><input class="inp" id="nm" placeholder="e.g., Mekdes Alemu"></div><div class="fld"><label>Phone</label><input class="inp" id="nph" placeholder="+251 9…"></div></div>
+  <div class="row2"><div class="fld"><label>Gender</label><select class="inp" id="ng"><option>F</option><option>M</option></select></div><div class="fld"><label>Fitness goal</label><select class="inp" id="ngo"><option>Weight loss</option><option>Muscle gain</option><option>General fitness</option><option>Endurance</option></select></div></div>
+  <div class="fld"><label>Membership plan</label><select class="inp" id="npl">${planOpts('m1')}</select></div>
+  <div class="row2"><div class="fld"><label>Fayda ID (optional)</label><input class="inp" placeholder="FIN"></div><div class="fld"><label>Emergency contact</label><input class="inp" placeholder="Name & phone"></div></div>
+  <div class="fld"><label>Health notes</label><input class="inp" placeholder="Injuries, conditions…"></div>`,
+  `<button class="btn" onclick="closeM()">Cancel</button><button class="btn p" onclick="saveMember()">Save &amp; collect payment</button>`);
+}
+function saveMember() {
+  const n = nm.value.trim() || 'New Member'; const id = 'EF' + (1040 + S.members.length);
+  const m = { id, name: n, phone: nph.value || '+251 9xx xxx xxx', gender: ng.value, plan: npl.value, joined: today, expires: addDays(today, -1), frozen: false, lastVisit: today, visits: 0, points: 0, goal: ngo.value };
+  S.members.unshift(m); closeM(); toast(`<b>${n}</b> registered as ${id}. Digital card sent by SMS.`); renew(id);
+}
+function viewMember(id) {
+  const m = S.members.find(x => x.id === id); const [s, c] = mStatus(m); const pays = S.payments.filter(p => p.member === id);
+  openM(m.name, `<div style="display:flex;gap:16px;align-items:center;margin-bottom:14px">${av(m.name).replace('32px;height:32px', '')}<div><b style="font-size:16px">${m.name}</b> <span class="pill ${c}">${s}</span><div class="muted">${m.id} · ${m.phone} · Goal: ${m.goal}</div></div></div>
+   <div class="grid g3" style="gap:10px;margin-bottom:14px"><div class="card" style="padding:12px"><div class="muted" style="font-size:12px">Plan</div><b>${plan(m.plan).name}</b></div><div class="card" style="padding:12px"><div class="muted" style="font-size:12px">Expires</div><b>${dstr(m.expires)}</b></div><div class="card" style="padding:12px"><div class="muted" style="font-size:12px">Loyalty points</div><b style="color:var(--amber-d)">${m.points}</b></div></div>
+   <div class="qrbox"><div class="qrframe" style="padding:8px">${qrSVG('MEMBER:' + id, 110)}</div><div class="muted" style="font-size:13px">Member check-in QR. Shown in the member app and sent by SMS link. Scanned at reception for entry.</div></div>
+   <h4 style="margin:16px 0 6px">Payment history</h4><div class="list">${pays.length ? pays.map(p => `<div class="it"><div>${dstr(p.time)}<small class="muted" style="display:block">${p.via} · ${p.bank}</small></div><div class="amt">${fmt(p.amt)}</div></div>`).join('') : '<div class="muted">No payments yet.</div>'}</div>`,
+   `<button class="btn" onclick="toggleFreeze('${id}')">${m.frozen ? 'Unfreeze' : 'Freeze membership'}</button><button class="btn" onclick="sendRem('${id}')">Send reminder</button><button class="btn a" onclick="renew('${id}')">Renew</button>`);
+}
+function toggleFreeze(id) { const m = S.members.find(x => x.id === id); m.frozen = !m.frozen; if (!m.frozen) m.expires = addDays(m.expires, 14); closeM(); toast(m.frozen ? `${m.name}'s membership frozen. Remaining days preserved.` : `${m.name} unfrozen. 14 frozen days added back.`); go(S.page); }
+function sendRem(id) { const m = S.members.find(x => x.id === id); closeM(); toast(`Reminder with payment link sent to <b>${m.name}</b> by SMS & Telegram.`); }
+
+// --------- PAYMENT FLOW ---------
+function renew(id) { const m = S.members.find(x => x.id === id); openPay(m.id, m.plan); }
+function openPay(mid, pid) {
+  const mOpts = S.members.map(m => `<option value="${m.id}" ${m.id === mid ? 'selected' : ''}>${m.name} (${m.id})</option>`).join('');
+  const spaOpts = hasC() ? `<optgroup label="Beauty & spa">${SPA.map(s => `<option value="spa:${s.id}">${s.name} · ${fmt(s.price)}</option>`).join('')}</optgroup>` : '';
+  openM('Receive payment via interoperable QR', `
+   <div class="row2"><div class="fld"><label>Member</label><select class="inp" id="pm"><option value="">Walk-in / guest</option>${mOpts}</select></div>
+   <div class="fld"><label>Item</label><select class="inp" id="pp" onchange="payAmt()"><optgroup label="Memberships">${planOpts(pid || 'm1')}</optgroup>${hasB() ? '<optgroup label="Classes"><option value="drop">Class drop-in · ETB 250</option><option value="pack">10-class pack · ETB 2,000</option></optgroup>' : ''}${spaOpts}<option value="pt">Personal training session · ETB 600</option></select></div></div>
+   <div class="fld"><label>Amount (ETB)</label><input class="inp" id="pa" type="number"></div>
+   <button class="btn p" style="width:100%;justify-content:center" onclick="genQR()">Generate dynamic QR</button>
+   <div id="qrout"></div>`, `<button class="btn" onclick="closeM()">Close</button>`);
+  payAmt();
+}
+function itemPrice(v) { if (v === 'drop') return 250; if (v === 'pack') return 2000; if (v === 'pt') return 600; if (v.startsWith('spa:')) return SPA.find(s => s.id === v.slice(4)).price; return plan(v).price; }
+function payAmt() { pa.value = itemPrice(pp.value); }
+function genQR() {
+  const ref = 'FP' + (88400 + Math.floor(Math.random() * 900)); const amt = +pa.value || 0;
+  const m = S.members.find(x => x.id === pm.value);
+  qrout.innerHTML = `<div class="qrbox" style="margin-top:16px"><div class="qrframe">${qrSVG(ref + amt, 170)}<div class="ql">C</div></div>
+   <div class="qrmeta"><div class="muted">Pay to</div><div><b>Entoto Fitness &amp; Spa</b><br><small class="muted">Coopbank · 1000****4521</small></div><div class="big">${fmt(amt)}</div><div class="muted" style="font-size:12px">Ref ${ref}${m ? ' · ' + m.name : ''}</div>
+   <div class="muted" style="font-size:12px;margin-top:6px">Scan with any bank app or wallet</div></div></div>
+   <div class="status" id="pst"><span class="dot"></span>Waiting for payment…</div>
+   <div style="margin-top:10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="muted" style="font-size:12px">Demo: simulate payment from</span><select class="inp" id="pbank" style="padding:5px 8px">${BANKS.map(b => `<option>${b}</option>`).join('')}</select><button class="btn s k" onclick="simPay('${ref}',${amt})">Simulate</button></div>`;
+}
+function simPay(ref, amt) {
+  const bank = pbank.value; const m = S.members.find(x => x.id === pm.value); const v = pp.value;
+  const line = v === 'drop' || v === 'pack' ? 'class' : v.startsWith('spa:') ? 'spa' : v === 'pt' ? 'gym' : plan(v).line;
+  pst.className = 'status'; pst.innerHTML = '<span class="dot"></span>Processing through national switch…';
+  window._payT = setTimeout(() => {
+    pst.className = 'status done'; pst.innerHTML = `✓ ${fmt(amt)} received from ${bank}. Settled to Coopbank account.`;
+    S.payments.unshift({ ref, member: m ? m.id : '-', name: m ? m.name : 'Walk-in guest', amt, line, bank, via: 'QR', live: true, time: new Date(today.getFullYear(), today.getMonth(), today.getDate(), new Date().getHours(), new Date().getMinutes()), status: 'Reconciled' });
+    if (m && PLANS.find(p => p.id === v)) { const p = plan(v); const base = m.expires > today ? m.expires : today; m.expires = addDays(base, p.days); m.plan = v; m.frozen = false; m.points += Math.round(amt / 100); }
+    toast(`Payment <b>${fmt(amt)}</b> reconciled${m ? ' · ' + m.name + ' renewed to ' + dstr(m.expires) : ''}. Receipt sent by SMS.`);
+    setTimeout(() => { closeM(); go(S.page); }, 1400);
+  }, 1300);
+}
+
+R.pay = () => {
+  const ps = S.payments.filter(p => linesOn().includes(p.line));
+  const qr = ps.filter(p => p.via === 'QR'); const tot = ps.reduce((a, p) => a + p.amt, 0);
+  const byBank = {}; qr.forEach(p => byBank[p.bank] = (byBank[p.bank] || 0) + p.amt);
+  const bb = Object.entries(byBank).sort((a, b) => b[1] - a[1]); const bmax = bb[0] ? bb[0][1] : 1;
+  return `<div class="grid g12">
+   <div class="card" style="text-align:center"><h3>Static gym QR <span class="r">Print for reception</span></h3>
+     <div style="background:var(--black);border-radius:14px;padding:18px;color:#fff"><div style="color:var(--cyan);font-weight:800;letter-spacing:2px;font-size:13px">COOPBANK · SCAN TO PAY</div>
+     <div class="qrframe" style="display:inline-block;margin:14px 0;border-color:var(--amber)">${qrSVG('STATIC:ENTOTO', 170)}<div class="ql">C</div></div>
+     <div style="font-weight:700">Entoto Fitness &amp; Spa</div><div style="color:#9fb0bb;font-size:12px">Pay from any bank or wallet</div></div>
+     <button class="btn" style="margin-top:12px" onclick="toast('QR poster (A4) sent to printer queue.')">⎙ Print poster</button></div>
+   <div><div class="grid g3"><div class="card kpi"><div class="l">Collected (period)</div><div class="v">${fmt(tot)}</div></div><div class="card kpi am"><div class="l">Via interoperable QR</div><div class="v">${Math.round(qr.length / ps.length * 100)}%</div></div><div class="card kpi bk"><div class="l">Banks & wallets used</div><div class="v">${Object.keys(byBank).length}</div></div></div>
+   <div class="card" style="margin-top:16px"><h3>Where your members pay from <span class="r">All settle to Coopbank</span></h3>
+    ${bb.map(([b, v]) => `<div style="display:grid;grid-template-columns:180px 1fr 100px;gap:10px;align-items:center;margin-bottom:8px;font-size:13px"><span>${b}</span><div class="bar ${b.startsWith('Coop') ? '' : 'am'}"><i style="width:${v / bmax * 100}%"></i></div><b style="text-align:right">${fmt(v)}</b></div>`).join('')}</div></div></div>
+  <div class="card" style="margin-top:16px;padding:0"><div style="padding:16px 18px 0" class="toolbar"><h3 style="margin:0">Transactions &amp; reconciliation</h3><div class="sp"></div><button class="btn" onclick="toast('End-of-day reconciliation report emailed to owner.')">End-of-day report</button><button class="btn a" onclick="openPay()">+ New QR payment</button></div>
+   <table><thead><tr><th>Reference</th><th>Payer</th><th>Service</th><th>Channel</th><th>Time</th><th style="text-align:right">Amount</th><th>Status</th></tr></thead><tbody>
+   ${ps.map(p => `<tr><td><code>${p.ref}</code></td><td>${p.name}</td><td>${lineName[p.line]}</td><td>${p.via === 'QR' ? 'QR · ' + p.bank : 'Cash (recorded)'}</td><td>${dstr(p.time)} ${tstr(p.time)}</td><td style="text-align:right;font-weight:700">${fmt(p.amt)}</td><td>${p.status === 'Reconciled' ? '<span class="pill ok">Reconciled</span>' : `<button class="btn s a" onclick="fixPay('${p.ref}')">Assign member</button>`}</td></tr>`).join('')}</tbody></table></div>`;
+};
+function fixPay(ref) { const p = S.payments.find(x => x.ref === ref); p.status = 'Reconciled'; toast(`${ref} matched to ${p.name} and reconciled.`); go('pay'); }
+
+R.attend = () => {
+  const inside = S.checkins.filter(c => !c.out).length;
+  const hrs = Array.from({ length: 16 }, (_, i) => i + 5); const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const val = (d, h) => { let v = (h >= 6 && h <= 8 ? .8 : h >= 17 && h <= 20 ? .95 : h >= 12 && h <= 13 ? .45 : .2) * (d === 6 ? .5 : d === 5 ? .9 : 1); v += ((d * 7 + h * 3) % 5) / 25; return Math.min(v, 1); };
+  return `<div class="grid g12"><div class="card"><h3>Quick check-in</h3>
+    <div style="border:2px dashed var(--cyan);border-radius:12px;padding:20px;text-align:center;background:var(--cyan-l);margin-bottom:12px"><div style="font-size:34px">⌗</div><b>Scan member QR</b><div class="muted" style="font-size:12.5px">Tablet camera at reception</div><button class="btn p s" style="margin-top:10px" onclick="simScan()">Simulate scan</button></div>
+    <div class="fld"><label>Or search by phone / ID / name</label><input class="inp" id="ciq" list="mlist" placeholder="Type to search…"><datalist id="mlist">${S.members.map(m => `<option value="${m.id} · ${m.name}">`).join('')}</datalist></div>
+    <div class="fld"><label>Area</label><select class="inp" id="cia"><option>Gym floor</option>${hasB() ? '<option>Class</option>' : ''}${hasC() ? '<option>Spa</option>' : ''}</select></div>
+    <button class="btn k" style="width:100%;justify-content:center" onclick="checkIn(ciq.value.split(' · ')[0])">Check in</button>
+    <div id="cires" style="margin-top:12px"></div></div>
+   <div><div class="grid g3"><div class="card kpi"><div class="l">Inside now</div><div class="v">${inside}</div><div class="bar"><i style="width:${inside / 60 * 100}%"></i></div></div><div class="card kpi am"><div class="l">Check-ins today</div><div class="v">${S.checkins.length}</div></div><div class="card kpi bk"><div class="l">Denied (expired)</div><div class="v">3</div><div class="d neg">Converted 2 by QR on the spot</div></div></div>
+   <div class="card" style="margin-top:16px"><h3>Peak hours · last 4 weeks <span class="r">Darker = busier</span></h3><div class="hm"><div></div>${hrs.map(h => `<div style="text-align:center">${h}</div>`).join('')}
+    ${days.map((d, di) => `<div>${d}</div>` + hrs.map(h => `<div class="c" title="${d} ${h}:00" style="background:rgba(0,169,224,${val(di, h).toFixed(2)})"></div>`).join('')).join('')}</div>
+    <div class="muted" style="font-size:12px;margin-top:8px">Insight: 17:00 to 20:00 weekdays runs near capacity. Consider an off-peak plan (10:00 to 16:00) at 25% lower price.</div></div></div></div>
+  <div class="card" style="margin-top:16px;padding:0"><div style="padding:16px 18px 6px"><h3 style="margin:0">Today's log</h3></div><table><thead><tr><th>Member</th><th>Area</th><th>Time in</th><th>Status</th><th></th></tr></thead><tbody>
+   ${S.checkins.filter(c => c.area === 'Gym floor' || (c.area === 'Class' && hasB()) || (c.area === 'Spa' && hasC())).map((c, i) => `<tr><td><div class="who">${av(c.name)}<div>${c.name}<small>${c.id}</small></div></div></td><td>${c.area}</td><td>${tstr(c.time)}</td><td>${c.out ? '<span class="pill mute">Checked out</span>' : '<span class="pill ok">Inside</span>'}</td><td>${c.out ? '' : `<button class="btn s" onclick="S.checkins[${i}].out=true;go('attend')">Check out</button>`}</td></tr>`).join('')}</tbody></table></div>`;
+};
+function simScan() { const pool = S.members.filter(m => !m.frozen); checkIn(pool[Math.floor(Math.random() * pool.length)].id); }
+function checkIn(id) {
+  const m = S.members.find(x => x.id === id || x.name.toLowerCase() === (id || '').toLowerCase());
+  if (!m) { cires.innerHTML = '<div class="status">Member not found.</div>'; return; }
+  const [s, c] = mStatus(m);
+  if (c === 'bad' || c === 'info') { cires.innerHTML = `<div class="status" style="background:#fde8e8;color:#b23232">✕ ${m.name}: ${s}. Entry blocked.</div><button class="btn a" style="width:100%;justify-content:center;margin-top:8px" onclick="renew('${m.id}')">Pay now by QR</button>`; return; }
+  const area = document.getElementById('cia')?.value || 'Gym floor';
+  S.checkins.unshift({ id: m.id, name: m.name, time: new Date(today.getFullYear(), today.getMonth(), today.getDate(), new Date().getHours(), new Date().getMinutes()), area, out: false });
+  m.lastVisit = today; m.visits++; m.points += 5; toast(`✓ <b>${m.name}</b> checked in · ${s} · +5 loyalty points`); go('attend');
+}
+
+R.classes = () => {
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']; const times = [...new Set(S.classes.map(c => c.time))].sort();
+  const tot = S.classes.reduce((a, c) => a + c.booked, 0), cap = S.classes.reduce((a, c) => a + c.cap, 0);
+  return `<div class="grid g4"><div class="card kpi"><div class="l">Classes this week</div><div class="v">${S.classes.length}</div></div><div class="card kpi am"><div class="l">Average fill rate</div><div class="v">${Math.round(tot / cap * 100)}%</div></div><div class="card kpi bk"><div class="l">Bookings</div><div class="v">${tot}</div></div><div class="card kpi"><div class="l">Class revenue (MTD)</div><div class="v">${fmt(146800)}</div></div></div>
+   <div class="card" style="margin-top:16px"><h3>Weekly timetable <span class="r">Click a class to book · amber = full, waitlist open</span></h3><div class="tt"><div></div>${days.map(d => `<div class="h">${d}</div>`).join('')}
+   ${times.map(t => `<div class="tm">${t}</div>` + days.map(d => { const c = S.classes.find(x => x.day === d && x.time === t); return c ? `<div class="cls ${c.booked >= c.cap ? 'full' : ''}" onclick="bookClass(${c.id})"><b>${c.name}</b>${c.coach} · ${c.booked}/${c.cap}<div class="bar ${c.booked >= c.cap ? 'am' : ''}"><i style="width:${c.booked / c.cap * 100}%"></i></div></div>` : '<div class="empty"></div>'; }).join('')).join('')}</div></div>
+   <div class="card" style="margin-top:16px;padding:0"><div style="padding:16px 18px 6px"><h3 style="margin:0">Instructors &amp; payouts (this month)</h3></div><table><thead><tr><th>Instructor</th><th>Classes</th><th>Attendees</th><th>Rate</th><th style="text-align:right">Payout</th><th></th></tr></thead><tbody>
+   ${[['Sara Mulatu', 'Aerobics', 13, 212, 450], ['Liya Kassa', 'Dance / Zumba', 12, 288, 500], ['Yared Tamiru', 'HIIT / Spinning', 12, 136, 400], ['Mekdes Abebe', 'Yoga', 8, 92, 450], ['Abel Girma', 'Boxing', 4, 47, 500]].map(r => `<tr><td><div class="who">${av(r[0])}<div>${r[0]}<small>${r[1]}</small></div></div></td><td>${r[2]}</td><td>${r[3]}</td><td>${fmt(r[4])} / class</td><td style="text-align:right;font-weight:700">${fmt(r[2] * r[4])}</td><td><button class="btn s" onclick="toast('Payout of ${fmt(r[2] * r[4])} queued to ${r[0]}\\'s Coopbank account.')">Pay</button></td></tr>`).join('')}</tbody></table></div>`;
+};
+function bookClass(id) {
+  const c = S.classes[id]; const full = c.booked >= c.cap;
+  openM(`${c.name} · ${c.day} ${c.time}`, `<p class="muted" style="margin-bottom:12px">Instructor ${c.coach} · ${c.booked}/${c.cap} booked${full ? ' · <b style="color:var(--amber-d)">Full, adding to waitlist</b>' : ''}</p>
+   <div class="fld"><label>Member</label><select class="inp" id="cbm">${S.members.map(m => `<option value="${m.id}">${m.name} (${m.id})</option>`).join('')}</select></div>
+   <div class="muted" style="font-size:12.5px">Members on Gym + Classes or Wellness plans book free. Others pay a drop-in (ETB 250) by QR.</div>`,
+   `<button class="btn" onclick="closeM()">Cancel</button><button class="btn p" onclick="doBook(${id})">${full ? 'Join waitlist' : 'Confirm booking'}</button>`);
+}
+function doBook(id) { const c = S.classes[id]; const m = S.members.find(x => x.id === cbm.value); closeM(); if (c.booked < c.cap) { c.booked++; toast(`${m.name} booked for ${c.name}, ${c.day} ${c.time}. Reminder will go out 2 hours before.`); } else toast(`${m.name} added to the waitlist. Auto-notified if a seat opens.`); go('classes'); }
+
+R.spa = () => {
+  const done = S.appts.filter(a => a.st !== 'Booked').reduce((s, a) => s + SPA.find(x => x.id === a.svc).price, 0);
+  const slots = ['09:00', '10:30', '11:00', '13:00', '14:00', '15:30', '16:00', '17:30'];
+  return `<div class="grid g4"><div class="card kpi"><div class="l">Appointments today</div><div class="v">${S.appts.length}</div></div><div class="card kpi am"><div class="l">Spa revenue today</div><div class="v">${fmt(done)}</div></div><div class="card kpi bk"><div class="l">Deposits paid by QR</div><div class="v">${S.appts.filter(a => a.dep).length}/${S.appts.length}</div></div><div class="card kpi"><div class="l">No-show rate (30d)</div><div class="v">4%</div><div class="d">▼ from 17% before deposits</div></div></div>
+  <div class="grid g21" style="margin-top:16px"><div class="card"><h3>Today's schedule <span class="r"><button class="btn s p" onclick="bookSpa()">+ Book appointment</button></span></h3>
+   <div style="display:grid;grid-template-columns:60px repeat(${THER.length},1fr);gap:6px"><div></div>${THER.map(t => `<div class="h" style="font-weight:700;font-size:12px;color:var(--grey);text-align:center">${t}</div>`).join('')}
+   ${slots.map(s => `<div class="tm" style="font-size:12px;color:var(--grey);padding-top:8px">${s}</div>` + THER.map((t, ti) => { const a = S.appts.find(x => x.t === s && x.th === ti); if (!a) return '<div class="empty" style="min-height:48px"></div>'; const sv = SPA.find(x => x.id === a.svc); return `<div class="cls ${a.st === 'Booked' ? '' : 'full'}" style="min-height:48px"><b>${a.who.split(' ')[0]}</b>${sv.name.split('(')[0]}<div style="margin-top:3px"><span class="pill ${a.st === 'Done' ? 'ok' : a.st === 'Booked' ? (a.dep ? 'info' : 'warn') : 'warn'}" style="font-size:10px">${a.st === 'Booked' && !a.dep ? 'No deposit' : a.st}</span></div></div>`; }).join('')).join('')}</div></div>
+   <div class="card"><h3>Service menu</h3><div class="list">${SPA.map(s => `<div class="it"><div>${s.name}<small class="muted" style="display:block">${s.dur} min</small></div><div class="amt">${fmt(s.price)}</div></div>`).join('')}</div>
+   <div style="margin-top:12px;background:var(--amber-l);border-radius:10px;padding:12px;font-size:13px"><b>Bundle:</b> Wellness monthly (Gym + Classes + 4 sauna) at ETB 4,200 is your best-selling package.</div></div></div>
+  <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Therapist commissions (month to date)</h3><div class="list">${[['Tsion Mamo', 58400], ['Rediet Alemu', 41200], ['Mimi Alemayehu', 36900]].map(r => `<div class="it">${av(r[0])}<div>${r[0]}<small class="muted" style="display:block">Sales ${fmt(r[1])} · 15%</small></div><div class="amt">${fmt(r[1] * .15)}</div></div>`).join('')}</div></div>
+  <div class="card"><h3>Spa inventory</h3><div class="list">${[['Massage oil (1L)', 6, 10], ['Facial mask kits', 22, 10], ['Towels (clean)', 48, 30], ['Nail polish set', 4, 8]].map(r => `<div class="it"><div>${r[0]}<small class="muted" style="display:block">Reorder at ${r[2]}</small></div><div class="amt">${r[1]} ${r[1] < r[2] ? '<span class="pill bad">Low</span>' : '<span class="pill ok">OK</span>'}</div></div>`).join('')}</div></div></div>`;
+};
+function bookSpa() {
+  openM('Book spa / beauty appointment', `<div class="fld"><label>Client</label><select class="inp" id="sm">${S.members.map(m => `<option>${m.name}</option>`).join('')}<option>Walk-in guest</option></select></div>
+  <div class="fld"><label>Service</label><select class="inp" id="ss">${SPA.map(s => `<option value="${s.id}">${s.name} · ${fmt(s.price)}</option>`).join('')}</select></div>
+  <div class="row2"><div class="fld"><label>Therapist / room</label><select class="inp" id="st">${THER.map((t, i) => `<option value="${i}">${t}</option>`).join('')}</select></div><div class="fld"><label>Time</label><select class="inp" id="stt">${['09:00', '10:30', '11:00', '13:00', '14:00', '15:30', '16:00', '17:30'].map(t => `<option>${t}</option>`).join('')}</select></div></div>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sd" checked> Request 30% deposit by QR payment link</label>`,
+  `<button class="btn" onclick="closeM()">Cancel</button><button class="btn p" onclick="doSpa()">Book</button>`);
+}
+function doSpa() {
+  const th = +st.value, t = stt.value; if (S.appts.find(a => a.t === t && a.th === th)) { toast('That slot is taken. Choose another time or therapist.'); return; }
+  S.appts.push({ t, th, svc: ss.value, who: sm.value, st: 'Booked', dep: sd.checked }); closeM(); toast(`Booked ${sm.value} at ${t}.${sd.checked ? ' Deposit link sent by SMS.' : ''}`); go('spa');
+}
+
+R.fin = () => {
+  const ls = linesOn(); const rev = { gym: 486000, class: hasB() ? 146800 : 0, spa: hasC() ? 212500 : 0 };
+  const totalRev = rev.gym + rev.class + rev.spa; const exps = S.expenses.filter(e => hasC() || !['Spa supplies'].includes(e.cat));
+  const totalExp = exps.reduce((a, e) => a + e.amt, 0); const profit = totalRev - totalExp;
+  const months = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov']; const mr = [0.78, 0.82, 0.75, 0.88, 0.95, 1].map(f => totalRev * f); const me = [0.92, 0.95, 0.97, 0.98, 1.01, 1].map(f => totalExp * f);
+  return `<div class="grid g4"><div class="card kpi"><div class="l">Revenue (Nov, MTD)</div><div class="v">${fmt(totalRev)}</div><div class="d">▲ 5% vs Oct</div></div><div class="card kpi bk"><div class="l">Expenses (Nov, MTD)</div><div class="v">${fmt(totalExp)}</div></div><div class="card kpi am"><div class="l">Net profit</div><div class="v">${fmt(profit)}</div><div class="d">Margin ${Math.round(profit / totalRev * 100)}%</div></div><div class="card kpi"><div class="l">Outstanding renewals</div><div class="v">${fmt(S.members.filter(m => daysLeft(m) < 0 && !m.frozen).reduce((a, m) => a + plan(m.plan).price, 0))}</div><div class="d neg">${S.members.filter(m => daysLeft(m) < 0 && !m.frozen).length} expired members</div></div></div>
+  <div class="grid g21" style="margin-top:16px"><div class="card"><h3>Revenue vs expenses · 6 months</h3>
+   <svg viewBox="0 0 560 200" width="100%">${(() => { const mx = Math.max(...mr) * 1.1; let g = ''; months.forEach((m, i) => { const x = 40 + i * 86; const h1 = mr[i] / mx * 160, h2 = me[i] / mx * 160; g += `<rect x="${x}" y="${170 - h1}" width="28" height="${h1}" rx="3" fill="#00A9E0"><title>Revenue ${fmt(mr[i])}</title></rect><rect x="${x + 31}" y="${170 - h2}" width="28" height="${h2}" rx="3" fill="#111418"><title>Expenses ${fmt(me[i])}</title></rect><text x="${x + 30}" y="188" font-size="11" text-anchor="middle" fill="#6b7580">${m}</text>`; }); return g + '<line x1="30" x2="560" y1="170" y2="170" stroke="#e4e9ed"/>'; })()}</svg>
+   <div class="legend"><span><i style="background:#00A9E0"></i>Revenue</span><span><i style="background:#111418"></i>Expenses</span></div></div>
+   <div class="card"><h3>Revenue mix</h3>${ls.map(l => `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>${lineName[l]}</span><b>${fmt(rev[l])}</b></div><div class="bar ${l === 'spa' ? 'am' : ''}"><i style="width:${rev[l] / totalRev * 100}%;${l === 'class' ? 'background:#007FA8' : ''}"></i></div></div>`).join('')}
+   <h3 style="margin-top:18px">Simple P&amp;L</h3><div class="list"><div class="it">Revenue<div class="amt">${fmt(totalRev)}</div></div>${[...new Set(exps.map(e => e.cat))].map(c => `<div class="it muted">− ${c}<div class="amt">${fmt(exps.filter(e => e.cat === c).reduce((a, e) => a + e.amt, 0))}</div></div>`).join('')}<div class="it"><b>Net profit</b><div class="amt" style="color:var(--green)">${fmt(profit)}</div></div></div></div></div>
+  <div class="grid g21" style="margin-top:16px"><div class="card" style="padding:0"><div class="toolbar" style="padding:16px 18px 0"><h3 style="margin:0">Expenses</h3><div class="sp"></div><button class="btn p" onclick="addExp()">+ Add expense</button></div>
+   <table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th style="text-align:right">Amount</th></tr></thead><tbody>${exps.map(e => `<tr><td>${dstr(e.d)}</td><td><span class="pill mute">${e.cat}</span></td><td>${e.desc}</td><td style="text-align:right;font-weight:700">${fmt(e.amt)}</td></tr>`).join('')}</tbody></table></div>
+   <div><div class="card" style="border:2px solid var(--cyan)"><h3><span style="color:var(--cyan-d)">Coopbank</span> financing offer</h3><div style="font-size:28px;font-weight:800">ETB 1,200,000</div><div class="muted" style="margin-bottom:10px">Equipment finance · up to 36 months · pre-qualified from your verified Coop FitPay cash flow</div>
+     <div class="fld"><label>Amount needed: <b id="lamt">ETB 600,000</b></label><input type="range" min="100000" max="1200000" step="50000" value="600000" style="width:100%;accent-color:#00A9E0" oninput="lamt.textContent=fmt(this.value);lemi.textContent=fmt(this.value*(0.16/12)/(1-Math.pow(1+0.16/12,-36)))"></div>
+     <div class="muted" style="font-size:13px">Est. monthly repayment (36 mo, illustrative rate): <b id="lemi" style="color:var(--ink)">${fmt(600000 * (0.16 / 12) / (1 - Math.pow(1 + 0.16 / 12, -36)))}</b></div>
+     <button class="btn p" style="margin-top:12px;width:100%;justify-content:center" onclick="toast('Request sent. Your Coopbank relationship manager will call within 24 hours.')">Request financing</button></div>
+   <div class="card" style="margin-top:16px"><h3>Auto-savings sweep</h3><label style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" ${S.sweep ? 'checked' : ''} onchange="S.sweep=this.checked;toast(this.checked?'Auto-savings on.':'Auto-savings paused.')"> Move a share of daily collections to Coopbank savings</label>
+     <select class="inp" onchange="S.sweepPct=+this.value;toast('Sweep set to '+this.value+'% of daily collections.')">${[5, 10, 15, 20].map(v => `<option ${v === S.sweepPct ? 'selected' : ''} value="${v}">${v}% daily</option>`).join('')}</select>
+     <div class="muted" style="font-size:12.5px;margin-top:8px">Goal: replace 4 treadmills (ETB 480,000). 13% reached.</div><div class="bar am" style="margin-top:6px"><i style="width:13%"></i></div></div></div></div>`;
+};
+function addExp() {
+  openM('Add expense', `<div class="row2"><div class="fld"><label>Category</label><select class="inp" id="ec">${['Rent', 'Salaries', 'Utilities', 'Maintenance', 'Equipment', 'Marketing', 'Spa supplies', 'Commissions', 'Other'].map(c => `<option>${c}</option>`).join('')}</select></div><div class="fld"><label>Amount (ETB)</label><input class="inp" id="ea" type="number" value="3500"></div></div>
+  <div class="fld"><label>Description</label><input class="inp" id="ed" placeholder="e.g., Cleaning supplies"></div><div class="fld"><label>Receipt photo</label><input class="inp" type="file"></div>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" checked> Pay now from Coopbank account</label>`, `<button class="btn" onclick="closeM()">Cancel</button><button class="btn p" onclick="S.expenses.push({d:today,cat:ec.value,desc:ed.value||ec.value,amt:+ea.value});closeM();toast('Expense recorded.');go('fin')">Save</button>`);
+}
+
+R.ops = () => `<div class="grid g2"><div class="card" style="padding:0"><div class="toolbar" style="padding:16px 18px 0"><h3 style="margin:0">Equipment register</h3><div class="sp"></div><button class="btn s" onclick="toast('Breakdown report logged and sent to manager.')">Report breakdown</button></div>
+  <table><thead><tr><th>Equipment</th><th>Last service</th><th>Next</th><th>Status</th><th></th></tr></thead><tbody>${S.equipment.filter(e => e.area !== 'Spa' || hasC()).filter(e => e.area !== 'Studio' || hasB()).map((e, i) => `<tr><td><b>${e.n}</b><br><small class="muted">${e.area}</small></td><td>${dstr(e.last)}</td><td>${dstr(e.next)}</td><td><span class="pill ${e.st === 'OK' ? 'ok' : e.st === 'Due soon' ? 'warn' : 'bad'}">${e.st}</span></td><td>${e.st !== 'OK' ? `<button class="btn s" onclick="svcEq('${e.n}')">Mark serviced</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><h3>Today's checklist <span class="r">${dstr(today)}</span></h3>${[['Open doors, lights & AC', 1, 'Selam · 05:30'], ['Wipe down cardio machines', 1, 'Selam · 05:45'], ['Check first-aid kit', 1, 'Kebede · 08:10'], ['Restock towels & water', 0, ''], ...(hasC() ? [['Sauna temperature & safety check', 1, 'Tsion · 09:00']] : []), ...(hasB() ? [['Studio sound system check', 0, '']] : []), ['Mid-day floor cleaning', 0, ''], ['Close-out cash & reconciliation', 0, '']].map(c => `<label style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)"><input type="checkbox" ${c[1] ? 'checked' : ''} style="accent-color:#00A9E0;width:16px;height:16px" onchange="this.checked&&toast('Checklist item completed.')"><span style="flex:1">${c[0]}</span><small class="muted">${c[2]}</small></label>`).join('')}</div></div>
+  <div class="card" style="margin-top:16px;padding:0"><div class="toolbar" style="padding:16px 18px 0"><h3 style="margin:0">Staff &amp; roles</h3><div class="sp"></div><button class="btn" onclick="toast('Payroll for 8 staff (ETB 142,000) queued to Coopbank accounts for 30 Nov.')">Run payroll via Coopbank</button></div>
+  <table><thead><tr><th>Name</th><th>Role</th><th>Shift</th><th>Pay</th><th>Today</th></tr></thead><tbody>${S.staff.filter(s => hasC() || !/therapist/i.test(s.r)).filter(s => hasB() || !/instructor/i.test(s.r) || /Trainer/.test(s.r)).map((s, i) => `<tr><td><div class="who">${av(s.n)}<b>${s.n}</b></div></td><td>${s.r}</td><td>${s.sh}</td><td>${s.pay}</td><td>${i < 5 ? '<span class="pill ok">Clocked in</span>' : '<span class="pill mute">Off / later</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+function svcEq(n) { const e = S.equipment.find(x => x.n === n); e.st = 'OK'; e.last = today; e.next = addDays(today, 90); toast(n + ' marked serviced. Next service in 90 days.'); go('ops'); }
+
+R.crm = () => {
+  const risk = S.members.filter(m => !m.frozen && ((today - m.lastVisit) / 864e5 >= 10 || (daysLeft(m) < 0 && daysLeft(m) >= -14)));
+  const top = [...S.members].sort((a, b) => b.points - a.points).slice(0, 5); const cols = ['New', 'Contacted', 'Trial', 'Converted'];
+  return `<div class="grid g4"><div class="card kpi"><div class="l">90-day retention</div><div class="v">71%</div><div class="d">▲ 9 pts since Coop FitPay reminders</div></div><div class="card kpi am"><div class="l">At-risk members</div><div class="v">${risk.length}</div><div class="d neg">No visit 10+ days or recently expired</div></div><div class="card kpi bk"><div class="l">Leads this month</div><div class="v">${S.leads.length + 24}</div></div><div class="card kpi"><div class="l">Referral conversions</div><div class="v">23</div></div></div>
+  <div class="grid g21" style="margin-top:16px"><div class="card" style="padding:0"><div class="toolbar" style="padding:16px 18px 0"><h3 style="margin:0">Churn alerts</h3><div class="sp"></div><button class="btn a" onclick="toast('Win-back message sent to ${risk.length} members by SMS & Telegram.')">Message all</button></div>
+   <table><thead><tr><th>Member</th><th>Reason</th><th>Points</th><th></th></tr></thead><tbody>${risk.map(m => { const lv = Math.round((today - m.lastVisit) / 864e5); return `<tr><td><div class="who">${av(m.name)}<div>${m.name}<small>${plan(m.plan).name}</small></div></div></td><td>${daysLeft(m) < 0 ? `<span class="pill bad">Expired ${-daysLeft(m)}d ago</span>` : ''} ${lv >= 10 ? `<span class="pill warn">No visit ${lv}d</span>` : ''}</td><td>${m.points}</td><td style="white-space:nowrap"><button class="btn s" onclick="toast('Calling ${m.phone}…')">Call</button> <button class="btn s p" onclick="toast('Offer sent to ${m.name}: renew this week for 10% off.')">Send offer</button></td></tr>`; }).join('')}</tbody></table></div>
+   <div class="card"><h3>Loyalty leaderboard</h3><div class="list">${top.map((m, i) => `<div class="it"><b style="width:18px;color:${i ? 'var(--grey)' : 'var(--amber-d)'}">${i + 1}</b>${av(m.name)}<div>${m.name}<small class="muted" style="display:block">${m.visits} visits</small></div><div class="amt" style="color:var(--amber-d)">${m.points} pts</div></div>`).join('')}</div>
+   <div class="muted" style="font-size:12px;margin-top:10px">Rewards: 500 pts = free class · 800 pts = free sauna · 1,500 pts = 1 week free</div></div></div>
+  <div class="card" style="margin-top:16px"><h3>Leads pipeline <span class="r"><button class="btn s p" onclick="addLead()">+ Add lead</button></span></h3><div class="kb">${cols.map(c => `<div class="kcol"><h4>${c}<span class="pill ${c === 'Converted' ? 'ok' : 'mute'}">${S.leads.filter(l => l.st === c).length}</span></h4>${S.leads.map((l, i) => l.st === c ? `<div class="kcard"><b>${l.n}</b><span class="muted">${l.src}</span><div style="margin:4px 0 6px">${l.note}</div>${c !== 'Converted' ? `<button class="btn s" onclick="S.leads[${i}].st='${cols[cols.indexOf(c) + 1]}';go('crm')">Move → ${cols[cols.indexOf(c) + 1]}</button>` : ''}</div>` : '').join('')}</div>`).join('')}</div></div>
+  <div class="card" style="margin-top:16px;padding:0"><div style="padding:16px 18px 6px"><h3 style="margin:0">Automated campaigns</h3></div><table><thead><tr><th>Campaign</th><th>Channel</th><th>Audience</th><th>Sent</th><th>Converted</th><th>Active</th></tr></thead><tbody>${S.campaigns.map((c, i) => `<tr><td><b>${c.n}</b></td><td>${c.ch}</td><td>${c.aud}</td><td>${c.sent}</td><td>${c.conv} <span class="muted">(${Math.round(c.conv / c.sent * 100)}%)</span></td><td><input type="checkbox" ${c.on ? 'checked' : ''} style="accent-color:#00A9E0;width:16px;height:16px" onchange="S.campaigns[${i}].on=this.checked;toast('Campaign '+(this.checked?'activated':'paused')+'.')"></td></tr>`).join('')}</tbody></table></div>`;
+};
+function addLead() { openM('Add lead', `<div class="fld"><label>Name</label><input class="inp" id="ln"></div><div class="row2"><div class="fld"><label>Source</label><select class="inp" id="ls"><option>Walk-in</option><option>Instagram</option><option>Telegram</option><option>TikTok</option><option>Referral</option><option>Corporate</option></select></div><div class="fld"><label>Phone</label><input class="inp"></div></div><div class="fld"><label>Note</label><input class="inp" id="lno" placeholder="Interest, preferred time…"></div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" checked> Send 3-day free trial pass by SMS</label>`, `<button class="btn" onclick="closeM()">Cancel</button><button class="btn p" onclick="S.leads.unshift({n:ln.value||'New lead',src:ls.value,st:'New',note:lno.value||'—'});closeM();toast('Lead added.');go('crm')">Save</button>`); }
+
+R.app = () => {
+  const m = S.members[1]; const [s, c] = mStatus(m);
+  return `<div class="grid g3" style="align-items:start">
+   <div class="phone"><div class="ph"><div style="font-size:12px;opacity:.85">Entoto Fitness &amp; Spa</div><div style="font-size:18px;font-weight:700">Hi, ${m.name.split(' ')[0]}</div></div>
+    <div class="pc"><div class="muted" style="font-size:11px">CHECK-IN PASS</div><div style="display:inline-block;margin:8px 0">${qrSVG('MEMBER:' + m.id, 130)}</div><div><span class="pill ${c}">${s}</span></div><div class="muted" style="font-size:12px;margin-top:4px">${plan(m.plan).name}<br>Valid to ${dstr(m.expires)}</div></div>
+    <div style="padding:0 12px 16px"><button class="btn a" style="width:100%;justify-content:center;margin-bottom:8px" onclick="renew('${m.id}')">Renew · ${fmt(plan(m.plan).price)}</button>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;text-align:center"><div style="background:var(--cyan-l);border-radius:10px;padding:10px"><b style="font-size:16px;display:block">${m.visits}</b>visits</div><div style="background:var(--amber-l);border-radius:10px;padding:10px"><b style="font-size:16px;display:block">${m.points}</b>points</div></div></div></div>
+   <div class="phone"><div class="ph" style="background:var(--black)"><div style="font-size:12px;opacity:.85">Book</div><div style="font-size:18px;font-weight:700">This week</div></div>
+    <div style="padding:0 12px 14px;margin-top:-34px">${S.classes.slice(0, hasB() ? 4 : 0).map(c => `<div style="background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.1);padding:10px;margin-bottom:8px;display:flex;align-items:center;font-size:12.5px"><div><b>${c.name}</b><div class="muted">${c.day} ${c.time} · ${c.coach}</div></div><button class="btn s ${c.booked >= c.cap ? '' : 'p'}" style="margin-left:auto" onclick="toast('Booked ${c.name} (${c.day} ${c.time}).')">${c.booked >= c.cap ? 'Waitlist' : 'Book'}</button></div>`).join('')}
+    ${hasC() ? SPA.slice(0, 3).map(s => `<div style="background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.1);padding:10px;margin-bottom:8px;display:flex;align-items:center;font-size:12.5px"><div><b>${s.name}</b><div class="muted">${fmt(s.price)}</div></div><button class="btn s a" style="margin-left:auto" onclick="toast('Spa slot requested. Pay 30% deposit by QR to confirm.')">Book</button></div>`).join('') : ''}
+    ${!hasB() ? '<div style="background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.1);padding:14px;font-size:12.5px">Book a personal trainer session<br><button class="btn s p" style="margin-top:8px" onclick="toast(\'PT session requested.\')">Request</button></div>' : ''}</div></div>
+   <div class="card"><h3>Member app features</h3><div class="list">${['Personal QR pass for fast check-in', 'Pay or renew from any bank or wallet via QR / link', 'Instant digital receipts', 'Book classes, PT and spa slots', 'Freeze membership request', 'Progress tracker: weight, body measurements, workouts', 'Loyalty points & referral code', 'Open a Coopbank account or Coopay-Ebirr wallet in-app'].map(f => `<div class="it"><span style="color:var(--cyan);font-weight:800">✓</span>${f}</div>`).join('')}</div>
+   <div style="margin-top:12px;background:var(--cyan-l);border-radius:10px;padding:12px;font-size:13px">Members receive reminders by SMS and Telegram, so the app is optional for gyms whose members prefer basic phones.</div></div></div>`;
+};
+
+// ================= MEMBER ONBOARDING =================
+const GOALS = [
+  ['loss', 'Weight loss', 'Burn fat, reduce weight'], ['gain', 'Weight gain', 'Healthy weight increase'],
+  ['muscle', 'Muscle building', 'Strength & muscle mass'], ['health', 'Just for health', 'General fitness & wellbeing'],
+  ['endur', 'Endurance', 'Stamina, running, cardio'], ['flex', 'Flexibility & mobility', 'Stretching, posture, yoga'],
+  ['stress', 'Stress relief', 'Relaxation & mental health'], ['rehab', 'Rehab / recovery', 'After injury, with clearance'],
+];
+const PARQ = [
+  'Has a doctor ever said you have a heart condition?', 'Do you feel chest pain during physical activity?',
+  'Do you lose balance from dizziness or ever lose consciousness?', 'Do you have a bone or joint problem that could worsen with exercise?',
+  'Are you taking medication for blood pressure or a heart condition?', 'Are you pregnant or have you given birth in the last 6 months?',
+  'Have you had surgery in the last 12 months?', 'Do you have diabetes, asthma or another chronic condition?',
+];
+const CONDITIONS = ['Hypertension', 'Diabetes', 'Asthma', 'Back pain', 'Knee problems', 'Heart condition', 'Arthritis', 'None'];
+const ADDONS = () => [
+  { id: 'gym', grp: 'Base', name: 'Gym floor access', desc: 'Weights, machines, cardio', price: 1800, base: true },
+  ...(hasB() ? [{ id: 'cls', grp: 'Group classes', name: 'Unlimited group classes', desc: 'Aerobics, dance fitness, HIIT, yoga, boxing', price: 900 }] : []),
+  { id: 'pt', grp: 'Training', name: 'Personal trainer (8 sessions/mo)', desc: 'Programme tailored to your goal', price: 4000 },
+  ...(hasC() ? [
+    { id: 'sauna', grp: 'Beauty & spa', name: 'Sauna & steam (4 visits/mo)', desc: 'Recovery and relaxation', price: 1200 },
+    { id: 'mass', grp: 'Beauty & spa', name: 'Massage (1 session/mo)', desc: 'Full body, 60 min', price: 1000 },
+    { id: 'beauty', grp: 'Beauty & spa', name: 'Beauty care (1 session/mo)', desc: 'Facial, manicure or hair', price: 700 },
+  ] : []),
+  { id: 'locker', grp: 'Extras', name: 'Personal locker', desc: 'Reserved locker', price: 200 },
+  { id: 'towel', grp: 'Extras', name: 'Towel service', desc: 'Fresh towel every visit', price: 150 },
+];
+const DURS = [[1, 'Monthly', 0], [3, 'Quarterly', 5], [6, 'Semi-annual', 10], [12, 'Annual', 15]];
+const CLASS_TYPES = ['Aerobics', 'Dance fitness', 'Zumba', 'HIIT', 'Yoga', 'Boxing', 'Spinning', 'Ladies-only sessions'];
+const STEPS = ['Basic info', 'Health profile', 'Goals', 'Services & add-ons', 'Consent & payment'];
+
+let OB;
+function obReset() {
+  OB = { step: 0, d: { name: '', gender: 'F', dob: '1998-05-14', phone: '', email: '', tg: '', subcity: 'Bole', woreda: '', fayda: '', occ: '', referral: '', ecName: '', ecRel: 'Spouse', ecPhone: '', photo: false,
+    height: 165, weight: 72, target: 64, bp: '', level: 'Beginner', activity: 'Lightly active', parq: PARQ.map(() => false), cond: [], injuries: '', meds: '', allergies: '',
+    goal: 'loss', goal2: [], timeline: '3 months', days: 3, times: ['Morning'], trainerGender: 'No preference', classTypes: [],
+    services: ['gym'], dur: 1, waiver: false, dataConsent: false, mkt: true, signed: false } };
+}
+obReset();
+const bmi = d => d.weight / Math.pow(d.height / 100, 2);
+const bmiCat = b => b < 18.5 ? ['Underweight', 'warn'] : b < 25 ? ['Healthy', 'ok'] : b < 30 ? ['Overweight', 'warn'] : ['Obese', 'bad'];
+function obPrice() {
+  const ad = ADDONS().filter(a => OB.d.services.includes(a.id)); const monthly = ad.reduce((a, x) => a + x.price, 0);
+  const dur = DURS.find(x => x[0] === OB.d.dur); const gross = monthly * dur[0]; const disc = gross * dur[2] / 100;
+  const reg = OB.d.referral.trim() ? 0 : 500; return { ad, monthly, gross, disc, reg, total: gross - disc + reg, dur };
+}
+function recommend() {
+  const g = OB.d.goal; const r = ['gym'];
+  if (['loss', 'endur', 'health'].includes(g) && hasB()) r.push('cls');
+  if (['muscle', 'gain', 'rehab'].includes(g)) r.push('pt');
+  if (['stress', 'rehab'].includes(g) && hasC()) r.push('sauna', 'mass');
+  if (g === 'flex' && hasB()) r.push('cls');
+  return [...new Set(r)];
+}
+const ob = (k, v) => { OB.d[k] = v; };
+const obTog = (k, v) => { const a = OB.d[k]; const i = a.indexOf(v); i >= 0 ? a.splice(i, 1) : a.push(v); };
+function fld(label, html, span) { return `<div class="fld" ${span ? 'style="grid-column:span ' + span + '"' : ''}><label>${label}</label>${html}</div>`; }
+const inp = (k, ph = '', type = 'text', extra = '') => `<input class="inp" type="${type}" value="${OB.d[k] ?? ''}" placeholder="${ph}" oninput="ob('${k}',this.type==='number'?+this.value:this.value);${extra}">`;
+const sel = (k, opts, extra = '') => `<select class="inp" onchange="ob('${k}',isNaN(this.value)||this.value===''?this.value:+this.value);${extra}">${opts.map(o => `<option ${String(OB.d[k]) === String(o) ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
+
+R.onboard = () => `
+  <div class="stepper">${STEPS.map((s, i) => `<div class="stp ${i < OB.step ? 'done' : i === OB.step ? 'cur' : ''}" onclick="${i < OB.step ? `OB.step=${i};go('onboard')` : ''}"><span>${i < OB.step ? '✓' : i + 1}</span>${s}</div>`).join('<div class="stl"></div>')}</div>
+  <div class="grid g21" style="align-items:start"><div class="card" id="obBody">${OBSTEP[OB.step]()}</div>
+  <div class="card ob-sum" id="obSum">${obSummary()}</div></div>`;
+AFTER.onboard = () => { if (OB.step === 4) initSig(); };
+
+function obSummary() {
+  const d = OB.d, b = bmi(d), [bc, bcc] = bmiCat(b), p = obPrice(), flags = d.parq.filter(Boolean).length;
+  const g = GOALS.find(x => x[0] === d.goal);
+  return `<h3>Member summary</h3>
+   <div class="who" style="margin-bottom:12px"><div class="ini" style="width:46px;height:46px;font-size:15px;background:${d.photo ? 'var(--cyan-d)' : '#c7d0d6'}">${d.name ? initials(d.name) : '?'}</div><div><b>${d.name || 'New member'}</b><small>${d.phone || 'Phone not set'} · ${d.gender === 'F' ? 'Female' : 'Male'}</small></div></div>
+   <div class="list" style="font-size:13px">
+    <div class="it">BMI<div class="amt">${b.toFixed(1)} <span class="pill ${bcc}">${bc}</span></div></div>
+    <div class="it">Health screening<div class="amt">${flags ? `<span class="pill bad">${flags} flag${flags > 1 ? 's' : ''}</span>` : '<span class="pill ok">Clear</span>'}</div></div>
+    <div class="it">Primary goal<div class="amt">${g[1]}</div></div>
+    <div class="it">Target<div class="amt">${['loss', 'gain'].includes(d.goal) ? d.weight + ' → ' + d.target + ' kg' : d.timeline}</div></div>
+   </div>
+   <h3 style="margin-top:16px">Plan &amp; price</h3><div class="list" style="font-size:13px">
+    ${p.ad.map(a => `<div class="it">${a.name}<div class="amt">${fmt(a.price)}</div></div>`).join('')}
+    <div class="it muted">Monthly subtotal<div class="amt">${fmt(p.monthly)}</div></div>
+    <div class="it muted">× ${p.dur[0]} month${p.dur[0] > 1 ? 's' : ''} (${p.dur[1]})${p.disc ? ' · −' + p.dur[2] + '%' : ''}<div class="amt">${fmt(p.gross - p.disc)}</div></div>
+    <div class="it muted">Registration fee${p.reg ? '' : ' (waived: referral)'}<div class="amt">${fmt(p.reg)}</div></div>
+    <div class="it"><b>Total due today</b><div class="amt" style="font-size:18px;color:var(--cyan-d)">${fmt(p.total)}</div></div></div>`;
+}
+const refreshSum = () => { const s = document.getElementById('obSum'); if (s) s.innerHTML = obSummary(); };
+function obNav(back, nextLabel = 'Continue') {
+  return `<div style="display:flex;gap:8px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px">${back ? '<button class="btn" onclick="OB.step--;go(\'onboard\')">← Back</button>' : '<button class="btn" onclick="obReset();go(\'members\')">Cancel</button>'}<div style="flex:1"></div><button class="btn p" onclick="obNext()">${nextLabel} →</button></div>`;
+}
+function obNext() {
+  const d = OB.d;
+  if (OB.step === 0 && (!d.name.trim() || !d.phone.trim())) { toast('Please enter at least the full name and phone number.'); return; }
+  if (OB.step === 0 && (!d.ecName.trim() || !d.ecPhone.trim())) { toast('An emergency contact is required for safety.'); return; }
+  if (OB.step === 3 && !d.services.includes('gym')) d.services.unshift('gym');
+  OB.step++; go('onboard');
+}
+
+const OBSTEP = [
+// ---- 1. BASIC INFO
+() => `<h3>Step 1 · Basic information</h3>
+  <div style="display:flex;gap:16px;align-items:center;margin-bottom:14px;background:var(--bg);border-radius:10px;padding:12px">
+   <div class="ini" id="phI" style="width:64px;height:64px;font-size:22px;background:${OB.d.photo ? 'var(--cyan-d)' : '#c7d0d6'}">${OB.d.photo ? '✓' : '+'}</div>
+   <div><b>Member photo</b><div class="muted" style="font-size:12.5px">Used on the digital card and at check-in to prevent pass sharing.</div>
+   <button class="btn s" style="margin-top:6px" onclick="OB.d.photo=true;phI.innerHTML='✓';phI.style.background='var(--cyan-d)';refreshSum();toast('Photo captured from reception camera.')">Capture photo</button></div></div>
+  <div class="row3">
+   ${fld('Full name *', inp('name', 'e.g., Mekdes Alemu', 'text', 'refreshSum()'), 2)}${fld('Gender', sel('gender', ['F', 'M'], 'refreshSum()'))}
+   ${fld('Phone *', inp('phone', '+251 9…', 'tel', 'refreshSum()'))}${fld('Date of birth', inp('dob', '', 'date'))}${fld('Email', inp('email', 'optional', 'email'))}
+   ${fld('Telegram username', inp('tg', '@username'))}${fld('Sub-city', sel('subcity', ['Bole', 'Yeka', 'Kirkos', 'Arada', 'Lideta', 'Kolfe Keranio', 'Nifas Silk-Lafto', 'Akaky Kaliti', 'Gulele', 'Addis Ketema', 'Lemi Kura', 'Other city']))}${fld('Woreda / area', inp('woreda', 'e.g., Woreda 03'))}
+   ${fld('Fayda ID (FIN)', inp('fayda', 'optional'))}${fld('Occupation', inp('occ', 'e.g., Student, Engineer'))}${fld('Referral code', inp('referral', 'Waives ETB 500 fee', 'text', 'refreshSum()'))}
+  </div>
+  <h4 style="margin:6px 0 10px;font-size:13.5px">Emergency contact *</h4>
+  <div class="row3">${fld('Name', inp('ecName', 'Full name'))}${fld('Relationship', sel('ecRel', ['Spouse', 'Parent', 'Sibling', 'Friend', 'Other']))}${fld('Phone', inp('ecPhone', '+251 9…', 'tel'))}</div>
+  ${obNav(false)}`,
+
+// ---- 2. HEALTH
+() => { const d = OB.d; return `<h3>Step 2 · Health profile &amp; screening</h3>
+  <div class="row3">
+   ${fld('Height (cm)', inp('height', '', 'number', 'obBmi()'))}${fld('Weight (kg)', inp('weight', '', 'number', 'obBmi()'))}
+   ${fld('BMI (auto)', `<div class="inp" id="bmiBox" style="background:var(--bg)">${bmi(d).toFixed(1)} · ${bmiCat(bmi(d))[0]}</div>`)}
+   ${fld('Blood pressure (optional)', inp('bp', 'e.g., 120/80'))}${fld('Current fitness level', sel('level', ['Beginner', 'Intermediate', 'Advanced']))}${fld('Daily activity', sel('activity', ['Sedentary (desk job)', 'Lightly active', 'Moderately active', 'Very active']))}
+  </div>
+  <h4 style="margin:6px 0 4px;font-size:13.5px">Pre-exercise screening (PAR-Q)</h4><div class="muted" style="font-size:12.5px;margin-bottom:8px">Any "Yes" flags the profile for trainer attention and recommends a doctor's clearance.</div>
+  ${PARQ.map((q, i) => `<div class="yn"><span>${q}</span><div class="seg"><button class="${!d.parq[i] ? 'on' : ''}" onclick="OB.d.parq[${i}]=false;obRe()">No</button><button class="${d.parq[i] ? 'on y' : ''}" onclick="OB.d.parq[${i}]=true;obRe()">Yes</button></div></div>`).join('')}
+  ${d.parq.some(Boolean) ? '<div class="status" style="background:#fde8e8;color:#b23232">⚠ Medical clearance recommended before intense training. The assigned trainer will be alerted.</div>' : ''}
+  <h4 style="margin:14px 0 8px;font-size:13.5px">Known conditions</h4><div class="chips">${CONDITIONS.map(c => `<button class="ch ${d.cond.includes(c) ? 'on' : ''}" onclick="obTog('cond','${c}');obRe()">${c}</button>`).join('')}</div>
+  <div class="row3" style="margin-top:12px">${fld('Injuries / surgeries', inp('injuries', 'e.g., Left knee ACL, 2024'))}${fld('Current medication', inp('meds', 'optional'))}${fld('Allergies', inp('allergies', 'e.g., nuts, massage oils'))}</div>
+  ${obNav(true)}`; },
+
+// ---- 3. GOALS
+() => { const d = OB.d; return `<h3>Step 3 · Fitness goals &amp; preferences</h3>
+  <div class="muted" style="font-size:12.5px;margin-bottom:8px">Primary goal (choose one)</div>
+  <div class="goals">${GOALS.map(g => `<div class="goal ${d.goal === g[0] ? 'on' : ''}" onclick="OB.d.goal='${g[0]}';OB.d.goal2=OB.d.goal2.filter(x=>x!=='${g[0]}');obRe()"><b>${g[1]}</b><small>${g[2]}</small></div>`).join('')}</div>
+  <div class="muted" style="font-size:12.5px;margin:14px 0 8px">Secondary goals (optional)</div>
+  <div class="chips">${GOALS.filter(g => g[0] !== d.goal).map(g => `<button class="ch ${d.goal2.includes(g[0]) ? 'on' : ''}" onclick="obTog('goal2','${g[0]}');obRe()">${g[1]}</button>`).join('')}</div>
+  <div class="row3" style="margin-top:14px">
+   ${['loss', 'gain'].includes(d.goal) ? fld('Target weight (kg)', inp('target', '', 'number', 'refreshSum()')) : fld('Focus', `<div class="inp" style="background:var(--bg)">${GOALS.find(g => g[0] === d.goal)[1]}</div>`)}
+   ${fld('Timeline', sel('timeline', ['1 month', '3 months', '6 months', '12 months', 'Ongoing'], 'refreshSum()'))}${fld('Days per week', sel('days', [2, 3, 4, 5, 6]))}
+  </div>
+  <div class="muted" style="font-size:12.5px;margin:4px 0 8px">Preferred workout times</div>
+  <div class="chips">${['Early morning (5–8)', 'Morning', 'Midday', 'Afternoon', 'Evening (17–21)', 'Weekends'].map(t => `<button class="ch ${d.times.includes(t) ? 'on' : ''}" onclick="obTog('times','${t}');obRe()">${t}</button>`).join('')}</div>
+  <div class="row3" style="margin-top:14px">${fld('Preferred trainer', sel('trainerGender', ['No preference', 'Female trainer', 'Male trainer']))}</div>
+  ${['loss', 'gain'].includes(d.goal) ? `<div class="status" style="background:var(--cyan-l);color:var(--cyan-d)">Goal: ${d.goal === 'loss' ? 'lose' : 'gain'} ${Math.abs(d.weight - d.target)} kg in ${d.timeline} (about ${(Math.abs(d.weight - d.target) / (parseInt(d.timeline) * 4.3 || 13)).toFixed(1)} kg/week). Progress check-ins every 4 weeks.</div>` : ''}
+  ${obNav(true)}`; },
+
+// ---- 4. SERVICES
+() => { const d = OB.d, rec = recommend(); const ads = ADDONS(); const grps = [...new Set(ads.map(a => a.grp))];
+  return `<h3>Step 4 · Services &amp; add-ons</h3>
+  <div class="status" style="background:var(--amber-l);color:#8a5a00;margin:0 0 14px">★ Recommended for "${GOALS.find(g => g[0] === d.goal)[1]}": ${rec.map(r => ads.find(a => a.id === r)?.name).filter(Boolean).join(' + ')}
+   <button class="btn s a" style="margin-left:auto" onclick="OB.d.services=[...new Set(['gym',...recommend()])];obRe()">Apply</button></div>
+  ${grps.map(gp => `<div class="muted" style="font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;margin:12px 0 6px;font-weight:600">${gp}</div>
+    ${ads.filter(a => a.grp === gp).map(a => `<label class="svcrow ${d.services.includes(a.id) ? 'on' : ''}"><input type="checkbox" ${d.services.includes(a.id) ? 'checked' : ''} ${a.base ? 'disabled' : ''} onchange="obTog('services','${a.id}');obRe()"><div style="flex:1"><b>${a.name}</b>${rec.includes(a.id) && !a.base ? ' <span class="pill warn">Recommended</span>' : ''}${a.base ? ' <span class="pill info">Included</span>' : ''}<small class="muted" style="display:block">${a.desc}</small></div><b>${fmt(a.price)}<small class="muted">/mo</small></b></label>`).join('')}`).join('')}
+  ${d.services.includes('cls') ? `<div class="muted" style="font-size:12.5px;margin:12px 0 8px">Class interests (for timetable alerts)</div><div class="chips">${CLASS_TYPES.map(c => `<button class="ch ${d.classTypes.includes(c) ? 'on' : ''}" onclick="obTog('classTypes','${c}');obRe()">${c}</button>`).join('')}</div>` : ''}
+  <div class="muted" style="font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;margin:16px 0 6px;font-weight:600">Membership duration</div>
+  <div class="durs">${DURS.map(x => `<div class="dur ${d.dur === x[0] ? 'on' : ''}" onclick="OB.d.dur=${x[0]};obRe()"><b>${x[1]}</b><small>${x[0]} month${x[0] > 1 ? 's' : ''}</small>${x[2] ? `<span class="pill warn">Save ${x[2]}%</span>` : '<span class="pill mute">Standard</span>'}</div>`).join('')}</div>
+  ${obNav(true, 'Review & pay')}`; },
+
+// ---- 5. CONSENT & PAY
+() => { const d = OB.d, p = obPrice(); return `<h3>Step 5 · Consent, signature &amp; payment</h3>
+  <label class="cons"><input type="checkbox" ${d.waiver ? 'checked' : ''} onchange="ob('waiver',this.checked)"> I confirm the health information is accurate and accept the gym rules and liability waiver.</label>
+  <label class="cons"><input type="checkbox" ${d.dataConsent ? 'checked' : ''} onchange="ob('dataConsent',this.checked)"> I consent to Entoto Fitness &amp; Spa and Coopbank processing my data to manage my membership and payments.</label>
+  <label class="cons"><input type="checkbox" ${d.mkt ? 'checked' : ''} onchange="ob('mkt',this.checked)"> Send me reminders and offers by SMS / Telegram (optional).</label>
+  <div class="muted" style="font-size:12.5px;margin:12px 0 6px">Member signature (sign on the tablet)</div>
+  <canvas id="sig" width="560" height="120" style="width:100%;height:120px;border:1.5px dashed var(--cyan);border-radius:10px;background:#fbfeff;touch-action:none;cursor:crosshair"></canvas>
+  <button class="btn s" onclick="initSig(true)">Clear</button>
+  <div class="status" style="background:var(--cyan-l);color:var(--cyan-d);margin-top:14px">Total due today: <b style="margin-left:4px">${fmt(p.total)}</b><span style="margin-left:auto;font-weight:500">Pay from any bank or wallet via QR</span></div>
+  <div style="display:flex;gap:8px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px"><button class="btn" onclick="OB.step--;go('onboard')">← Back</button><div style="flex:1"></div>
+   <button class="btn" onclick="obFinish('Cash')">Record cash</button><button class="btn a" onclick="obFinish('QR')">Complete &amp; pay by QR</button></div>`; },
+];
+function obRe() { const b = document.getElementById('obBody'); if (b) { b.innerHTML = OBSTEP[OB.step](); refreshSum(); } }
+function obBmi() { const b = bmi(OB.d); const el = document.getElementById('bmiBox'); if (el) el.textContent = b.toFixed(1) + ' · ' + bmiCat(b)[0]; refreshSum(); }
+function initSig(clear) {
+  const c = document.getElementById('sig'); if (!c) return; const x = c.getContext('2d'); if (clear) { x.clearRect(0, 0, c.width, c.height); OB.d.signed = false; }
+  x.strokeStyle = '#111418'; x.lineWidth = 2.2; x.lineCap = 'round'; let dn = false;
+  const pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+  c.onpointerdown = e => { dn = true; x.beginPath(); x.moveTo(...pos(e)); };
+  c.onpointermove = e => { if (!dn) return; x.lineTo(...pos(e)); x.stroke(); OB.d.signed = true; };
+  c.onpointerup = c.onpointerleave = () => dn = false;
+}
+function obFinish(via) {
+  const d = OB.d;
+  if (!d.waiver || !d.dataConsent) { toast('The member must accept the waiver and data consent.'); return; }
+  if (!d.signed) { toast('Please capture the member\'s signature.'); return; }
+  const p = obPrice(); const id = 'EF' + (1040 + S.members.length);
+  const planId = 'c' + id; const line = d.services.some(x => ['sauna', 'mass', 'beauty'].includes(x)) ? 'spa' : d.services.includes('cls') ? 'class' : 'gym';
+  PLANS.push({ id: planId, name: `${p.dur[1]} · Custom (${p.ad.map(a => a.name.split(' (')[0]).join(' + ')})`, price: p.gross - p.disc, days: 30 * d.dur, line, custom: true });
+  const m = { id, name: d.name, phone: d.phone, gender: d.gender, plan: planId, joined: today, expires: today, frozen: false, lastVisit: today, visits: 0, points: 100,
+    goal: GOALS.find(g => g[0] === d.goal)[1], profile: JSON.parse(JSON.stringify(d)) };
+  S.members.unshift(m);
+  if (via === 'Cash') {
+    m.expires = addDays(today, 30 * d.dur);
+    S.payments.unshift({ ref: 'FP' + (88500 + S.members.length), member: id, name: d.name, amt: p.total, line: 'gym', bank: '-', via: 'Cash', live: true, time: new Date(), status: 'Reconciled' });
+    obDone(m, 'Cash recorded');
+  } else {
+    openM('Collect onboarding payment', `<div class="qrbox"><div class="qrframe">${qrSVG(id + p.total, 170)}<div class="ql">C</div></div><div class="qrmeta"><div class="muted">Pay to</div><div><b>Entoto Fitness &amp; Spa</b><br><small class="muted">Coopbank · 1000****4521</small></div><div class="big">${fmt(p.total)}</div><div class="muted" style="font-size:12px">${d.name} · ${id} · ${p.dur[1]}</div></div></div>
+     <div class="status" id="pst"><span class="dot"></span>Waiting for payment…</div>
+     <div style="margin-top:10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="muted" style="font-size:12px">Demo: simulate payment from</span><select class="inp" id="pbank" style="padding:5px 8px">${BANKS.map(b => `<option>${b}</option>`).join('')}</select><button class="btn s k" id="obSim">Simulate</button></div>`, '');
+    document.getElementById('obSim').onclick = () => {
+      pst.innerHTML = '<span class="dot"></span>Processing through national switch…';
+      setTimeout(() => { pst.className = 'status done'; pst.innerHTML = `✓ ${fmt(p.total)} received from ${pbank.value}. Settled to Coopbank.`;
+        m.expires = addDays(today, 30 * d.dur);
+        S.payments.unshift({ ref: 'FP' + (88500 + S.members.length), member: id, name: d.name, amt: p.total, line: d.services.some(s => ['sauna', 'mass', 'beauty'].includes(s)) ? 'spa' : d.services.includes('cls') ? 'class' : 'gym', bank: pbank.value, via: 'QR', live: true, time: new Date(today.getFullYear(), today.getMonth(), today.getDate(), new Date().getHours(), new Date().getMinutes()), status: 'Reconciled' });
+        setTimeout(() => obDone(m, 'Paid via ' + pbank.value), 1100); }, 1200);
+    };
+  }
+}
+function obDone(m, how) {
+  const d = m.profile; const flags = d.parq.filter(Boolean).length;
+  openM('Welcome to Entoto Fitness & Spa!', `<div style="text-align:center"><div style="background:var(--black);color:#fff;border-radius:14px;padding:16px;display:inline-block;text-align:left;min-width:300px">
+    <div style="display:flex;align-items:center;gap:10px"><div class="ini" style="width:44px;height:44px">${initials(m.name)}</div><div><b>${m.name}</b><div style="color:var(--amber);font-size:12px">${m.id} · ${GOALS.find(g => g[0] === d.goal)[1]}</div></div></div>
+    <div style="display:flex;gap:14px;align-items:center;margin-top:12px"><div style="background:#fff;border-radius:8px;padding:6px">${qrSVG('MEMBER:' + m.id, 90)}</div><div style="font-size:12px;color:#bcd">Valid to <b style="color:#fff">${dstr(m.expires)}</b><br>${obPrice().ad.length} services<br>${how}</div></div></div></div>
+    <div class="list" style="margin-top:14px;font-size:13px">
+     <div class="it">✓ Digital membership card sent by SMS${d.tg ? ' and Telegram' : ''}</div>
+     <div class="it">✓ Receipt issued and payment reconciled</div>
+     <div class="it">✓ Welcome programme for "${GOALS.find(g => g[0] === d.goal)[1]}" assigned${d.services.includes('pt') ? ' to a personal trainer' : ''}</div>
+     ${flags ? `<div class="it" style="color:#b23232">⚠ ${flags} health flag${flags > 1 ? 's' : ''}: trainer alerted, medical clearance requested</div>` : ''}
+     <div class="it">✓ First progress check-in scheduled for ${dstr(addDays(today, 28))}</div></div>`,
+    `<button class="btn" onclick="closeM();obReset();go('onboard')">Onboard another</button><button class="btn p" onclick="closeM();obReset();go('members');viewMember('${m.id}')">Open profile</button>`);
+  toast(`<b>${m.name}</b> onboarded as ${m.id}.`);
+}
+
+// ---- richer member profile
+function profileOf(m) {
+  if (m.profile) return m.profile;
+  const i = S.members.indexOf(m), gid = { 'Weight loss': 'loss', 'Muscle gain': 'muscle', 'General fitness': 'health', 'Endurance': 'endur', 'Flexibility': 'flex' }[m.goal] || 'health';
+  const p = plan(m.plan); const sv = ['gym', ...(p.line !== 'gym' ? ['cls'] : []), ...(p.line === 'spa' ? ['sauna'] : []), ...(i % 4 === 0 ? ['pt'] : []), ...(i % 3 === 0 ? ['locker'] : [])];
+  return m.profile = { height: 158 + (i * 7) % 30, weight: 58 + (i * 11) % 38, target: 0, level: ['Beginner', 'Intermediate', 'Advanced'][i % 3], activity: 'Lightly active', bp: i % 5 === 0 ? '135/88' : '118/76',
+    parq: PARQ.map((_, k) => i % 6 === 0 && k === 3), cond: i % 6 === 0 ? ['Knee problems'] : i % 7 === 0 ? ['Hypertension'] : ['None'], injuries: i % 6 === 0 ? 'Right knee, old football injury' : '', meds: '', allergies: i % 8 === 0 ? 'Nut oils' : '',
+    goal: gid, goal2: [], timeline: '3 months', days: 3 + i % 3, times: [i % 2 ? 'Evening (17–21)' : 'Early morning (5–8)'], trainerGender: 'No preference', classTypes: p.line !== 'gym' ? ['Aerobics', 'Dance fitness'] : [], services: sv, dur: 1,
+    dob: '', subcity: ['Bole', 'Yeka', 'Kirkos', 'Lideta'][i % 4], woreda: 'Woreda 0' + (1 + i % 9), email: '', tg: '', fayda: '', occ: ['Student', 'Engineer', 'Teacher', 'Banker', 'Nurse', 'Business owner'][i % 6], ecName: 'Family contact', ecRel: 'Parent', ecPhone: '+251 91 000 0000' };
+}
+viewMember = function (id, tab = 'ov') {
+  const m = S.members.find(x => x.id === id); const [s, c] = mStatus(m); const d = profileOf(m); const pays = S.payments.filter(p => p.member === id);
+  const b = bmi(d), [bc, bcc] = bmiCat(b), ads = ADDONS(), allAds = [...ads, { id: 'cls', name: 'Unlimited group classes' }, { id: 'sauna', name: 'Sauna & steam' }, { id: 'mass', name: 'Massage' }, { id: 'beauty', name: 'Beauty care' }];
+  const T = { ov: 'Overview', hl: 'Health', gl: 'Goals & services', py: 'Payments' };
+  const body = {
+    ov: `<div class="grid g3" style="gap:10px;margin-bottom:14px"><div class="card" style="padding:12px"><div class="muted" style="font-size:12px">Plan</div><b>${plan(m.plan).name}</b></div><div class="card" style="padding:12px"><div class="muted" style="font-size:12px">Expires</div><b>${dstr(m.expires)}</b></div><div class="card" style="padding:12px"><div class="muted" style="font-size:12px">Loyalty points</div><b style="color:var(--amber-d)">${m.points}</b></div></div>
+      <div class="kv"><span>Phone</span><b>${m.phone}</b><span>Address</span><b>${d.subcity}, ${d.woreda || '—'}</b><span>Occupation</span><b>${d.occ || '—'}</b><span>Emergency contact</span><b>${d.ecName} (${d.ecRel}) · ${d.ecPhone}</b><span>Joined</span><b>${dstr(m.joined)}</b></div>
+      <div class="qrbox" style="margin-top:14px"><div class="qrframe" style="padding:8px">${qrSVG('MEMBER:' + id, 100)}</div><div class="muted" style="font-size:13px">Member check-in QR. Shown in the member app and sent by SMS link.</div></div>`,
+    hl: `<div class="grid g3" style="gap:10px;margin-bottom:14px"><div class="card" style="padding:12px"><div class="muted" style="font-size:12px">Height / weight</div><b>${d.height} cm · ${d.weight} kg</b></div><div class="card" style="padding:12px"><div class="muted" style="font-size:12px">BMI</div><b>${b.toFixed(1)}</b> <span class="pill ${bcc}">${bc}</span></div><div class="card" style="padding:12px"><div class="muted" style="font-size:12px">Blood pressure</div><b>${d.bp || '—'}</b></div></div>
+      <div class="kv"><span>Fitness level</span><b>${d.level}</b><span>Daily activity</span><b>${d.activity}</b><span>Conditions</span><b>${d.cond.join(', ') || 'None'}</b><span>Injuries</span><b>${d.injuries || 'None'}</b><span>Medication</span><b>${d.meds || 'None'}</b><span>Allergies</span><b>${d.allergies || 'None'}</b></div>
+      <div style="margin-top:12px">${d.parq.some(Boolean) ? `<div class="status" style="background:#fde8e8;color:#b23232">⚠ Screening flags: ${PARQ.filter((_, k) => d.parq[k]).join(' · ')}</div>` : '<div class="status done">✓ Pre-exercise screening clear</div>'}</div>`,
+    gl: `<div class="kv"><span>Primary goal</span><b>${GOALS.find(g => g[0] === d.goal)[1]}</b><span>Secondary</span><b>${d.goal2.map(x => GOALS.find(g => g[0] === x)[1]).join(', ') || '—'}</b><span>Target</span><b>${d.target ? d.weight + ' → ' + d.target + ' kg in ' + d.timeline : d.timeline}</b><span>Schedule</span><b>${d.days} days/week · ${d.times.join(', ')}</b><span>Trainer preference</span><b>${d.trainerGender}</b>${d.classTypes.length ? `<span>Class interests</span><b>${d.classTypes.join(', ')}</b>` : ''}</div>
+      <h4 style="margin:14px 0 6px">Subscribed services</h4><div class="chips">${d.services.map(s => `<span class="ch on">${(allAds.find(a => a.id === s) || { name: s }).name}</span>`).join('')}</div>`,
+    py: `<div class="list">${pays.length ? pays.map(p => `<div class="it"><div>${dstr(p.time)}<small class="muted" style="display:block">${p.via} · ${p.bank}</small></div><div class="amt">${fmt(p.amt)}</div></div>`).join('') : '<div class="muted">No payments yet.</div>'}</div>`,
+  };
+  openM(m.name, `<div style="display:flex;gap:14px;align-items:center;margin-bottom:12px">${av(m.name)}<div><b style="font-size:16px">${m.name}</b> <span class="pill ${c}">${s}</span><div class="muted" style="font-size:12.5px">${m.id} · ${GOALS.find(g => g[0] === d.goal)[1]}</div></div></div>
+    <div class="tabs" style="margin-bottom:14px">${Object.entries(T).map(([k, v]) => `<button class="${k === tab ? 'on' : ''}" onclick="viewMember('${id}','${k}')">${v}</button>`).join('')}</div>${body[tab]}`,
+    `<button class="btn" onclick="toggleFreeze('${id}')">${m.frozen ? 'Unfreeze' : 'Freeze'}</button><button class="btn" onclick="sendRem('${id}')">Send reminder</button><button class="btn a" onclick="renew('${id}')">Renew</button>`);
+};
+addMember = function () { obReset(); go('onboard'); };
+
+
+// ================= LOGIN (demo credentials, client-side only) =================
+const USERS = {
+  hanna: { pass: 'Coop@2026', name: 'Hanna Tesfaye', role: 'Owner', ini: 'HT', start: 'dash' },
+  selam: { pass: 'Front@2026', name: 'Selam Ayana', role: 'Receptionist', ini: 'SA', start: 'members', pages: ['members', 'onboard', 'attend', 'pay', 'classes', 'spa', 'app'] },
+};
+let USER = null, fails = 0;
+function doLogin(e) {
+  e.preventDefault(); const u = luser.value.trim().toLowerCase(), pw = lpass.value; const acc = USERS[u];
+  if (!u || !pw) return lErr('Please enter both username and password.');
+  if (!acc || acc.pass !== pw) { fails++; lpass.value = ''; return lErr(fails >= 3 ? 'Incorrect username or password. ' + fails + ' failed attempts; your branch admin has been notified.' : 'Incorrect username or password.'); }
+  fails = 0; USER = acc; lerr.style.display = 'none';
+  login.style.display = 'none'; appRoot.style.display = '';
+  avt.textContent = acc.ini; avt.title = acc.name + ', ' + acc.role; whoami.textContent = acc.name + ' · ' + acc.role;
+  document.querySelector('.top .btn.a').style.display = '';
+  go(acc.start); toast('Welcome back, <b>' + acc.name.split(' ')[0] + '</b>. Signed in as ' + acc.role + '.');
+}
+function lErr(m) { lerr.textContent = m; lerr.style.display = 'block'; lform.classList.remove('shake'); void lform.offsetWidth; lform.classList.add('shake'); }
+function logout() { USER = null; closeM(); appRoot.style.display = 'none'; login.style.display = ''; luser.value = ''; lpass.value = ''; luser.focus(); }
+const _go = go; go = function (p) { if (USER && USER.pages && !USER.pages.includes(p)) p = USER.start; _go(p); };
+
+</script>
+</body>
+</html>
